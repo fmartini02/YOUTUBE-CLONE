@@ -330,10 +330,8 @@ ytproxy/
 - `frontend/android/` — il progetto Capacitor da cui si genera l'APK.
 - `electron/` — l'app desktop: una finestra Electron che avvia da sé il server Python.
 - `data/` — tutto lo stato persistente (cookie, token OAuth, iscrizioni, cronologia, preferenze): **non versionato**, vive solo sulla macchina che fa da server.
-- `scripts/` — script di avvio (`start_server.sh`/`.bat`), catena di build dell'APK Android, controllo automatico dello stile del codice (`norm_check.py`).
+- `scripts/` — script di avvio (`start_server.sh`/`.bat`), catena di build dell'APK Android.
 - `docker/` — immagine, `docker-compose.yml` ed entrypoint per l'alternativa Docker a `scripts/start_server.sh`.
-- `server/tests/`, `frontend/e2e/` — test automatici: pytest per il server (`python3 -m pytest`), smoke test Playwright per la UI (`cd frontend && npm run test:e2e`), entrambi senza bisogno di YouTube.
-- `DOCS/COLLAUDO.md` — l'elenco di tutte le feature con la condizione osservabile che deve valere perché funzionino, con in testa quali voci sono coperte dai test automatici: il resto (Cast, APK, hardware) si collauda a mano.
 
 ---
 
