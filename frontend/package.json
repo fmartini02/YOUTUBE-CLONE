@@ -5,9 +5,7 @@
   "scripts": {
     "dev": "vite --port 3000",
     "build": "vite build",
-    "preview": "vite preview",
-    "test:e2e": "playwright test",
-    "test:e2e:rete": "YTPROXY_RETE=1 playwright test"
+    "preview": "vite preview"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.0",
@@ -17,7 +15,6 @@
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
-    "@playwright/test": "1.63.0",
     "@vitejs/plugin-react": "^4.3.1",
     "vite": "^5.4.0"
   }
