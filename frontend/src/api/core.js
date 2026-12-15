@@ -1,9 +1,28 @@
 import { getServerBase } from "./base";
 
+// Evento che il banner dei limiti di YouTube (App/useLimiteYouTube.js)
+// ascolta: parte da qui perché ogni chiamata al server passa da apiFetch.
+export const EVENTO_LIMITE_YOUTUBE = "ytproxy:limite-youtube";
+const MOTIVI_LIMITE = ["limite-youtube", "verifica-bot"];
+
+/**
+ * Il server risponde 429/503 con {reason, retry_after} quando è YouTube a
+ * limitarlo (vedi server/core/errori_youtube.py): lo si annuncia a tutta
+ * l'app, così il banner spiega cosa succede qualunque pagina abbia chiesto.
+ */
+function segnalaLimite(status, testo) {
+  if (status !== 429 && status !== 503) return;
+  let corpo = null;
+  try { corpo = JSON.parse(testo); } catch { return; }
+  if (!MOTIVI_LIMITE.includes(corpo?.reason)) return;
+  window.dispatchEvent(new CustomEvent(EVENTO_LIMITE_YOUTUBE, { detail: corpo }));
+}
+
 export async function apiFetch(path, opts = {}) {
   const res = await fetch(getServerBase() + path, opts);
   if (!res.ok) {
     const err = await res.text().catch(() => "Unknown error");
+    segnalaLimite(res.status, err);
     throw new Error(err);
   }
   return res.json();

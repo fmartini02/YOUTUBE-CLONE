@@ -6,6 +6,7 @@ from auth.cookie_session import crea_ydl
 from auth.cookies import get_cookie_path
 from auth.mapping import is_video_entry, map_video_entry
 from auth.storage import SUBS_FEED_CACHE_FILE, _scrivi_json
+from ytdlp.limiti import controlla_pausa, secondi_di_pausa
 
 
 async def get_personalized_feed(state, ydl_opts_base_fn) -> list:
@@ -35,6 +36,10 @@ async def _fetch_channel_latest(ch: dict, ydl_opts_base_fn, sem: asyncio.Semapho
     if not ch.get("id"):
         return []
     async with sem:
+        # Appena un canale prende un limite di YouTube, quelli in coda non
+        # partono più: sarebbero altre richieste a un IP già bloccato.
+        if secondi_di_pausa():
+            return []
         try:
             opts = {**ydl_opts_base_fn(), "playlistend": 8}
             loop = asyncio.get_event_loop()
@@ -63,6 +68,9 @@ async def refresh_subscriptions_feed(state, ydl_opts_base_fn, max_channels=None)
     results_lists = await asyncio.gather(*[
         _fetch_channel_latest(ch, ydl_opts_base_fn, sem) for ch in channels
     ])
+    # Una scansione interrotta da un limite è parziale: non deve prendere il
+    # posto della cache buona (né arrivare all'utente come feed completo).
+    controlla_pausa()
     results = [v for sub in results_lists for v in sub]
     results.sort(key=lambda x: x.get("published") or "0", reverse=True)
 
