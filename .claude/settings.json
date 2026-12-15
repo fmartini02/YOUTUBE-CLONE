@@ -1,61 +1,92 @@
 {
-  "hooks": {
-    "PostToolUse": [
-      {
-        "matcher": "Edit|Write|MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/norm_check_hook.py\"",
-            "timeout": 30,
-            "statusMessage": "norm_check (stile 42) sul file appena scritto"
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/scripts/rebuild_frontend.sh\"",
-            "timeout": 180,
-            "statusMessage": "Rebuild frontend/dist se i sorgenti sono cambiati"
-          }
-        ]
-      }
-    ],
-    "SubagentStop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/scripts/rebuild_frontend.sh\"",
-            "timeout": 180,
-            "statusMessage": "Rebuild frontend/dist se i sorgenti sono cambiati"
-          }
-        ]
-      }
-    ]
-  },
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "permissions": {
-  "deny": [
-    "Bash(git push --force:*)",
-    "Bash(git push -f:*)",
-    "Bash(git push --force-with-lease:*)",
-    "Bash(git reset --hard:*)",
-    "Bash(git clean:*)",
-    "Bash(git push origin main:*)"
-  ],
-  "ask": [
-    "Bash(git push:*)",
-    "Bash(git rebase:*)",
-    "Bash(git branch -D:*)",
-    "Bash(git commit --amend:*)",
-    "Bash(git checkout -- :*)",
-    "Bash(git restore:*)",
-    "Bash(git stash drop:*)",
-    "Bash(git stash clear:*)"
-  ]
-}
+    "allow": [
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(git branch)",
+      "Bash(git switch *)",
+      "Bash(git add *)",
+      "Bash(git stash list)",
+      "Bash(git worktree list)",
+      "Bash(make ps)",
+      "Bash(make logs)",
+      "Bash(npm run build)",
+      "Bash(npm run dev)",
+      "Bash(npm ci *)",
+      "Bash(ls *)",
+      "Bash(cat *)",
+      "Bash(head *)",
+      "Bash(tail *)",
+      "Bash(grep *)",
+      "Bash(rg *)",
+      "Bash(find *)",
+      "Bash(wc *)",
+      "mcp__playwright"
+    ],
+    "ask": [
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Bash(git merge *)",
+      "Bash(git rebase *)",
+      "Bash(git cherry-pick *)",
+      "Bash(git branch *)",
+      "Bash(git switch -c *)",
+      "Bash(git switch --create *)",
+      "Bash(git switch -C *)",
+      "Bash(git checkout -b *)",
+      "Bash(git checkout -B *)",
+      "Bash(git branch -d *)",
+      "Bash(git branch -D *)",
+      "Bash(git checkout -- *)",
+      "Bash(git restore *)",
+      "Bash(git stash drop *)",
+      "Bash(git stash clear)",
+      "Bash(git tag *)",
+      "Bash(git worktree add *)",
+      "Bash(git worktree remove *)",
+      "Bash(npm install *)",
+      "Bash(npm uninstall *)",
+      "Bash(pip install *)",
+      "Bash(python3 -m pip install *)",
+      "Bash(make up)",
+      "Bash(make down)",
+      "Bash(make restart)",
+      "Bash(make clean)",
+      "Bash(docker *)",
+      "Bash(./scripts/build_apk.sh *)",
+      "Bash(./scripts/start_server.sh *)",
+      "Bash(rm *)",
+      "Bash(curl *)",
+      "Bash(wget *)"
+    ],
+    "deny": [
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(git push --force-with-lease *)",
+      "Bash(git push origin main *)",
+      "Bash(git push --no-verify *)",
+      "Bash(git commit --no-verify *)",
+      "Bash(git commit --amend *)",
+      "Bash(git reset --hard *)",
+      "Bash(git clean *)",
+      "Bash(git config *)",
+      "Bash(git add -A *)",
+      "Bash(git add . *)",
+      "Bash(git add .)",
+      "Bash(git add -A)",
+      "Bash(git add --all *)",
+      "Bash(rm -rf *)",
+      "Bash(sudo *)",
+      "Bash(chmod 777 *)",
+      "Read(./data/**)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./frontend/android/keystore/**)",
+      "Edit(./data/**)",
+      "Write(./data/**)"
+    ]
+  }
 }
