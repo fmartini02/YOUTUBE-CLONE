@@ -10,7 +10,7 @@ altrimenti il problema si sarebbe solo spostato dal file alla classe.
 Mappa dei moduli:
   storage.py              percorsi dati, scrittura/lettura JSON atomica
   config.py                costanti di tuning (feed, OAuth, cache)
-  errors.py                 YouTubeAPIError
+  errors.py                 YouTubeAPIError, LimiteYouTube
   state.py                  AuthState (stato in memoria) + load_state()
   mapping.py                voce grezza di yt-dlp -> formato frontend
   mapping_search.py         voce di una ricerca -> card video/canale/playlist

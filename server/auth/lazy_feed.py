@@ -7,6 +7,7 @@ from typing import Optional
 
 from auth.config import FEED_REFILL_MAX
 from auth.cookie_session import crea_ydl, persist_cookies
+from auth.errors import LimiteYouTube
 from auth.mapping import is_video_entry, map_video_entry
 
 
@@ -109,6 +110,9 @@ class LazyFeed:
         self.close()
         try:
             self._apri()
+        except LimiteYouTube:
+            # Non è "feed finito": deve arrivare all'utente (vedi feed_pager).
+            raise
         except Exception as e:
             print(f"[auth] Riapertura feed {self.url} fallita: {e}")
             return False

@@ -7,6 +7,7 @@ routers/__init__.py per la mappa dei moduli).
 """
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from routers import (auth_oauth, channel_bubbles, comment_replies, comments,
                       cookies, feeds, history, images, playlists, prefs, search,
@@ -15,6 +16,8 @@ from routers import (auth_oauth, channel_bubbles, comment_replies, comments,
 from routers.spa import HashedStaticFiles, frontend_dist
 from core.security import ORIGINI_EXTRA, ORIGINI_LOCALI_RE, blocca_scritture_esterne
 from core.config import SERVER_PORT
+from core.errori_youtube import gestisci_http, gestisci_limite
+from auth.errors import LimiteYouTube
 from core.startup import on_shutdown, on_startup
 from ytdlp.patch import applica_patch_collaborazioni
 
@@ -24,6 +27,11 @@ from ytdlp.patch import applica_patch_collaborazioni
 applica_patch_collaborazioni()
 
 app = FastAPI(title="YTProxy")
+
+# I limiti di YouTube (429 / verifica anti-bot) diventano 429/503 con un
+# `reason` che il frontend sa spiegare: vedi core/errori_youtube.py.
+app.add_exception_handler(StarletteHTTPException, gestisci_http)
+app.add_exception_handler(LimiteYouTube, gestisci_limite)
 
 # Guardia sulle scritture esterne (vedi core/security.py). Dichiarata PRIMA di
 # CORSMiddleware: così il preflight OPTIONS lo gestisce CORSMiddleware e la

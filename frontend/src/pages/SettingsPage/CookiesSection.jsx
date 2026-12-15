@@ -15,7 +15,7 @@ function CookiesIntro() {
 export default function CookiesSection({ status, cookies }) {
   const cookiePresent = status?.cookie?.present;
   return (
-    <Section title="Cookie YouTube" icon="🍪">
+    <Section title="Cookie YouTube" icon="🍪" id="impostazioni-cookie">
       <CookiesIntro />
       <BrowserImportList
         detectedBrowsers={cookies.detectedBrowsers} importingBrowser={cookies.importingBrowser}
