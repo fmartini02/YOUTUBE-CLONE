@@ -15,6 +15,7 @@ import time
 from auth import cookie_feed
 from auth.config import COOKIE_FEED_CACHE_TTL
 from auth.cookies import get_cookie_path
+from ytdlp.limiti import secondi_di_pausa
 
 # Pausa minima fra due controlli: senza cookie (o subito dopo averli
 # importati) il giro costa solo uno stat del file, e un minuto basta perché
@@ -52,4 +53,5 @@ async def _ciclo(state, ydl_opts_fn):
                 await asyncio.shield(cookie_feed.aggiorna_in_background(state, ydl_opts_fn))
             except Exception as e:  # il ciclo non deve morire: senza, niente più aggiornamenti
                 print(f"[sync] Feed iscrizioni (cookie) non aggiornato: {e}")
-        await asyncio.sleep(_attesa(state))
+        # Dopo un limite di YouTube si dorme almeno fino a fine pausa.
+        await asyncio.sleep(max(_attesa(state), secondi_di_pausa()))

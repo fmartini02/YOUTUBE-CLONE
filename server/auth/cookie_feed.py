@@ -24,10 +24,14 @@ from auth.config import COOKIE_FEED_CACHE_TTL, COOKIE_FEED_RIPROVA_S
 from auth.cookie_session import crea_ydl
 from auth.cookies import get_cookie_path
 from auth.mapping import is_video_entry, map_video_entry
+from ytdlp.limiti import secondi_di_pausa
 
 
 async def _fetch_cookie_feed(ydl_opts_base_fn, cookie_path):
-    """Estrazione del feed 'Iscrizioni' reale di YouTube. None se fallisce."""
+    """Estrazione del feed 'Iscrizioni' reale di YouTube. None se fallisce o se
+    YouTube ci sta limitando (in pausa non ci si va: vedi ytdlp/limiti.py)."""
+    if secondi_di_pausa():
+        return None
     def _estrai():
         opts = {**ydl_opts_base_fn(), "cookiefile": cookie_path, "playlistend": 100}
         with crea_ydl(opts) as ydl:

@@ -8,8 +8,10 @@ from dataclasses import dataclass
 from typing import Optional
 
 from auth.config import FEED_CACHE_TTL
+from auth.errors import LimiteYouTube
 from auth.feed_cache import drop_feed, pota_lock, remember_feed
 from auth.lazy_feed import LazyFeed
+from ytdlp.limiti import controlla_pausa
 
 
 @dataclass
@@ -38,7 +40,14 @@ class FeedPageRequest:
 
 
 async def _open_lazy_feed(req: FeedPageRequest):
-    """Apre il feed (prima richiesta a YouTube). None se fallisce."""
+    """
+    Apre il feed (prima richiesta a YouTube). None se fallisce.
+
+    Un limite di YouTube invece esce come LimiteYouTube: un feed vuoto
+    sembrerebbe "non c'è niente", mentre l'utente deve sapere che è YouTube
+    a bloccare il server. In pausa dopo un limite non ci si prova nemmeno.
+    """
+    controlla_pausa()
     try:
         # extract_info è bloccante: in un thread separato, altrimenti
         # fermerebbe l'intero event loop di FastAPI per tutta la durata
@@ -46,6 +55,8 @@ async def _open_lazy_feed(req: FeedPageRequest):
         loop = asyncio.get_event_loop()
         return await loop.run_in_executor(
             None, lambda: LazyFeed(req.url, req.opts, req.refill, req.escludi))
+    except LimiteYouTube:
+        raise
     except Exception as e:
         print(f"[auth] Errore apertura feed {req.url}: {e}")
         return None
@@ -56,8 +67,11 @@ async def _estendi_fino_a(feed, needed: int, cap: int, chunk: int, key: str):
     loop = asyncio.get_event_loop()
     while len(feed.items) < needed and not feed.exhausted and len(feed.items) < cap:
         before = len(feed.items)
+        controlla_pausa()
         try:
             await loop.run_in_executor(None, feed.extend, chunk)
+        except LimiteYouTube:
+            raise
         except Exception as e:
             print(f"[auth] Errore estensione feed '{key}': {e}")
             feed.exhausted = True
@@ -116,7 +130,13 @@ async def lazy_page(state, req: FeedPageRequest) -> dict:
     # thread-safe e due scroll paralleli lo corromperebbero.
     try:
         async with lock:
-            return await _lazy_page_locked(state, req)
+            try:
+                return await _lazy_page_locked(state, req)
+            except LimiteYouTube:
+                # Se è arrivata da yt-dlp il generatore è morto con lei: il
+                # feed si riapre daccapo alla prossima richiesta, a pausa finita.
+                drop_feed(state, req.key)
+                raise
     finally:
         # FUORI dal `with`, quando il lock è di nuovo libero: senza potatura
         # la mappa dei lock cresce di una voce per ogni video di cui si sono

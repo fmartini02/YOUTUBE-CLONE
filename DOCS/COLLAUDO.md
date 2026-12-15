@@ -99,6 +99,28 @@ cambiano lo stato vero — rimettere a posto il valore precedente e dirlo nel re
       `curl -sD- -o /dev/null http://127.0.0.1:8097/index.html` → `no-cache, must-revalidate`;
       `curl -sD- -o /dev/null http://127.0.0.1:8097/assets/index-gKwO5WKi.js` →
       `public, max-age=31536000, immutable`.
+- [x] **Limiti di YouTube (429 / verifica bot)** — quando YouTube limita l'IP del server, yt-dlp
+      scrive `HTTP Error 429`, `This content isn't available, try again later` o `Sign in to confirm
+      you're not a bot`. Funzionante quando: (a) un endpoint che estrae (es. `/api/watch/<id>`)
+      risponde **429** (`reason: "limite-youtube"`) o **503** (`reason: "verifica-bot"`) con
+      `detail` in italiano, `retry_after` e header `Retry-After`, non un 500 generico né un 404 "video
+      non trovato"; (b) `GET /api/health` riporta in `youtube` l'ultimo limite (`reason`, `message`,
+      `at`) e `limitato: true` per i 10 minuti di pausa che seguono; (c) in pausa i feed pigri
+      (home, canale, correlati) rispondono 429 **senza** richieste a YouTube, lo scheduler delle
+      iscrizioni e il ciclo del feed dei cookie rimandano il giro a fine pausa, e una scansione dei
+      canali interrotta non sovrascrive la cache del feed iscrizioni; (d) nella UI compare la barra
+      gialla sotto l'header ("YouTube sta limitando questo server…" / "…importa i cookie di un
+      account loggato") con il pulsante **Cookie** che porta a Impostazioni → Cookie, anche
+      ricaricando la pagina durante la pausa; si chiude con ✕ e sparisce da sola a fine pausa;
+      (e) i cookie restano intatti: un limite non è un logout (vedi `crea_ydl()`).
+      Come provarlo senza farsi bloccare davvero: un estrattore finto registrato sull'istanza di
+      `crea_ydl()` che solleva `ExtractorError` con uno dei tre messaggi, al posto di
+      `routers.watch._estrai_video`. Prova del 2026-12-15 (branch `feat/limiti-youtube`): i tre
+      messaggi → `LimiteYouTube` e pausa di 600s, un "video rimosso" resta `None`/404;
+      `/api/watch` → 429 / 503 come sopra; `/api/channel/<id>/videos` in pausa → 429 immediato;
+      nel browser barra, pulsante Cookie (sezione a 108px dal bordo, sotto l'header) e ricomparsa
+      dopo il ricaricamento verificati con Chromium headless. Con YouTube vero: **non verificabile**
+      a comando (serve un IP limitato).
 - [x] **`/api/lan-address`** — risponde con un indirizzo. Funzionante quando è un IP raggiungibile
       dalla LAN; dentro Docker in bridge torna l'IP del container ed è atteso (vedi CLAUDE.md).
       **OK** — `curl http://127.0.0.1:8097/api/lan-address` →

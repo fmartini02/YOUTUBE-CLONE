@@ -1,4 +1,4 @@
-"""errors.py — errore restituito dalla YouTube Data API."""
+"""errors.py — errori di YouTube: Data API e limiti imposti al server."""
 
 
 class YouTubeAPIError(Exception):
@@ -12,3 +12,19 @@ class YouTubeAPIError(Exception):
         self.message = message
         self.reason = reason
         self.status = status
+
+
+class LimiteYouTube(Exception):
+    """
+    YouTube sta limitando l'IP del server: troppe richieste (`limite-youtube`)
+    o verifica anti-bot (`verifica-bot`). Non è un guasto né un logout: la
+    sessione dei cookie resta com'è (vedi crea_ydl), si aspetta e si riprova.
+
+    La solleva il logger di yt-dlp (ytdlp/logger_limiti.py) appena riconosce
+    il messaggio, o `controlla_pausa` (ytdlp/limiti.py) quando si è ancora
+    dentro la pausa seguita a un blocco. Il gestore in core/errori_youtube.py
+    la traduce nella risposta HTTP che il frontend sa spiegare.
+    """
+    def __init__(self, reason: str, message: str = ""):
+        super().__init__(message or reason)
+        self.reason = reason
