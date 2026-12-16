@@ -14,6 +14,7 @@ import { usePipBridge } from "./usePipBridge";
 import { useSponsorBlock } from "./useSponsorBlock";
 import SponsorOverlay, { SponsorBarSegments } from "./SponsorOverlay";
 import { useRipresa, useSalvaProgresso } from "./useWatchResume";
+import { usePrefs } from "../../hooks/usePrefs";
 
 /**
  * Player con controlli propri, al posto di quelli nativi del browser.
@@ -182,7 +183,14 @@ export default function VideoPlayer({
     setRipresaFatta(videoId);
     if (ripresa.t > 0) setStream(s => ({ start: ripresa.t, n: s.n + 1 }));
   }
-  const ripresaPronta = ripresaFatta === videoId;
+  // Anche le preferenze devono essere arrivate: l'apertura di un video nuovo
+  // decide l'autoplay (sotto, "Caricamento"), e prima di /api/prefs `autoplay`
+  // vale il predefinito acceso — con l'autoplay spento il video partiva lo
+  // stesso quasi ogni volta. /api/prefs è una lettura locale, in parallelo
+  // alla ripresa: di solito arriva prima e non ritarda niente. Se fallisce,
+  // `pronte` diventa vero lo stesso (usePrefs.jsx) e vale il predefinito.
+  const { pronte: prefsPronte } = usePrefs();
+  const ripresaPronta = ripresaFatta === videoId && prefsPronte;
 
   // Vero solo dopo un `onPlaying` genuino sul flusso corrente: distingue il
   // buffering del primo caricamento (normale) da un vero stallo a metà

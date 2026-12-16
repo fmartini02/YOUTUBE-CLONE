@@ -41,6 +41,9 @@ dist-electron/
 frontend/test-results/
 frontend/playwright-report/
 .pytest_cache/
+.venv/
+# Media finti dei test, rigenerati da server/tests/media_sintetici.py
+server/tests/.media/
 
 # ── Claude Code — configurazione locale e worktree ─────────────────────────
 # I worktree sotto .claude/worktrees/ sono checkout completi del repo stesso:
