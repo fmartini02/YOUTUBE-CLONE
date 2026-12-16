@@ -1,0 +1,3 @@
+# Solo per i test (server/tests): il server non ne ha bisogno.
+-r requirements.txt
+pytest>=8.0
