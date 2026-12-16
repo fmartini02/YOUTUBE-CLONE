@@ -2,6 +2,7 @@ import { useState } from "react";
 import { api, errorMessage } from "../../api";
 import { useCommentsList } from "./useCommentsList";
 import { useMyChannel } from "./useMyChannel";
+import { useVisibile, useDopoAvvio } from "./useVisibile";
 import CommentsHeader from "./CommentsHeader";
 import CommentComposer from "./CommentComposer";
 import CommentsBody from "./CommentsBody";
@@ -34,14 +35,18 @@ async function submitCommentImpl(videoId, text, list, setPosting, toast) {
 export default function Comments({ videoId, channelId, authStatus, navigate, onToast }) {
   const [sort, setSort] = useState("top"); // top (più pertinenti) | new (più recenti)
   const [posting, setPosting] = useState(false);
-  const list = useCommentsList(videoId, sort, channelId);
+  // Caricati solo quando la sezione sta per comparire e il video è partito,
+  // non al montaggio della pagina insieme al flusso: vedi useVisibile.js (#26).
+  const [ref, visibile] = useVisibile(videoId);
+  const avviato = useDopoAvvio(videoId);
+  const list = useCommentsList(visibile && avviato ? videoId : null, sort, channelId);
   const me = useMyChannel(authStatus?.authenticated);
   const toast = onToast || (() => {});
 
   const submitComment = text => submitCommentImpl(videoId, text, list, setPosting, toast);
 
   return (
-    <div style={{ marginTop: 24 }}>
+    <div ref={ref} style={{ marginTop: 24 }}>
       <CommentsHeader count={list.count} sort={sort} setSort={setSort} showSort={list.comments.length > 1 || !!list.nextToken} />
       <CommentComposer canComment={list.canComment} authenticated={authStatus?.authenticated} me={me} posting={posting} onSubmit={submitComment} />
       <CommentsBody

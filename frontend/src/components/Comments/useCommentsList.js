@@ -51,10 +51,12 @@ export function useCommentsList(videoId, sort, channelId) {
     (token = "") => loadCommentsPage(videoId, sort, channelId, token, setters), [videoId, sort, channelId]); // eslint-disable-line
 
   useEffect(() => {
-    if (!videoId) return;
     setComments([]);
     setCount(null);
     setNextToken("");
+    // Nessun video (la sezione non è ancora comparsa, vedi useVisibile.js):
+    // via i commenti del video di prima, ma niente richiesta.
+    if (!videoId) { setLoading(true); return; }
     load("");
   }, [videoId, sort, load]);
 
