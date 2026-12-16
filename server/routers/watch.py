@@ -3,7 +3,8 @@ import httpx
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import Response
 
-from ytdlp.helpers import _estrai_video, in_executor
+from ytdlp.estrazione import info_video
+from ytdlp.helpers import in_executor, in_executor_flusso
 
 router = APIRouter()
 
@@ -32,7 +33,10 @@ async def watch(video_id: str):
     try:
         # yt-dlp è configurato con ignoreerrors, quindi un video non
         # estraibile (rimosso, privato...) dà `None` invece di sollevare.
-        info = await in_executor(_estrai_video, video_id)
+        # Estrazione condivisa con /api/mux e /api/subtitles (una sola per
+        # video, ytdlp/estrazione.py), nel pool dell'avvio: la durata serve al
+        # player e a SponsorBlock prima che il video parta.
+        info = await in_executor_flusso(info_video, video_id)
         if not info:
             raise HTTPException(404, "Video non trovato o non disponibile")
         return {
@@ -84,7 +88,7 @@ def _subtitle_tracks(info: dict) -> dict:
 async def list_subtitles(video_id: str):
     """Lingue sottotitoli disponibili per il video (quasi sempre solo automatici)."""
     try:
-        info = await in_executor(_estrai_video, video_id) or {}
+        info = await in_executor(info_video, video_id) or {}
         merged = _subtitle_tracks(info)
         languages = sorted(
             [
@@ -103,7 +107,7 @@ async def list_subtitles(video_id: str):
 async def get_subtitle_vtt(video_id: str, lang: str):
     """Proxy del sottotitolo WebVTT — evita problemi di CORS puntando il <track> direttamente a YouTube."""
     try:
-        info = await in_executor(_estrai_video, video_id) or {}
+        info = await in_executor(info_video, video_id) or {}
         merged = _subtitle_tracks(info)
         entry = merged.get(lang)
         if not entry:

@@ -1,6 +1,7 @@
 """helpers.py — opzioni base di yt-dlp ed esecuzione fuori dall'event loop."""
 import asyncio
 import shutil
+from concurrent.futures import ThreadPoolExecutor
 from typing import Optional
 
 from auth.cookie_session import crea_ydl
@@ -33,6 +34,20 @@ async def in_executor(fn, *args):
     richiesta sullo stesso event loop.
     """
     return await asyncio.get_running_loop().run_in_executor(None, fn, *args)
+
+
+# Pool riservato a quello che decide l'avvio del video (/api/mux, /api/watch).
+# Nel pool predefinito (`min(32, core+4)`: 8 thread sul Raspberry) commenti e
+# correlati, che passano quasi tutto il tempo ad aspettare YouTube, lo
+# riempivano già con 2 utenti, e l'estrazione del flusso restava in coda
+# dietro di loro (issue #26). 4 thread: con l'estrazione condivisa per video
+# (ytdlp/estrazione.py) ne lavora uno per video, gli altri aspettano quello.
+_POOL_FLUSSO = ThreadPoolExecutor(max_workers=4, thread_name_prefix="flusso")
+
+
+async def in_executor_flusso(fn, *args):
+    """Come `in_executor`, ma nel pool riservato all'avvio dei video."""
+    return await asyncio.get_running_loop().run_in_executor(_POOL_FLUSSO, fn, *args)
 
 
 def _estrai_video(video_id: str, format_selector: Optional[str] = None) -> dict:

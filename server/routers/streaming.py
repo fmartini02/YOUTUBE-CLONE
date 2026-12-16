@@ -3,7 +3,6 @@ streaming.py — /api/mux (riproduzione) e /api/download, entrambi remux ffmpeg
 in tempo reale dei flussi video+audio adattivi di YouTube. Vedi CLAUDE.md
 ("Riproduzione: due selettori di formato, due scopi") per il quadro completo.
 """
-import asyncio
 import math
 import shutil
 import subprocess
@@ -13,11 +12,10 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel
 
-from auth.cookie_session import crea_ydl
-from ytdlp.codec_strings import codec_mse
+from ytdlp.estrazione import formati_mux, info_video
 from ytdlp.format_selectors import adaptive_format_selector, cast_format_selector
 from routers.ffmpeg_pipe import ffmpeg_pipe_response
-from ytdlp.helpers import ydl_opts_base
+from ytdlp.helpers import in_executor_flusso
 from ytdlp.proxy_blocchi import via_proxy
 
 router = APIRouter()
@@ -33,7 +31,9 @@ _DTS_EURISTICA = 0.131
 # seek: saltare in un altro punto del video significa riavviare ffmpeg, e
 # senza cache ogni salto ripagherebbe l'estrazione yt-dlp (1-3 secondi)
 # prima ancora di iniziare a scaricare. Gli URL googlevideo restano validi
-# diverse ore, ma 30 minuti tengono il margine largo.
+# diverse ore, ma 30 minuti tengono il margine largo, anche sommati ai 30
+# dell'estrazione condivisa da cui vengono (`ytdlp/estrazione.py`), che a
+# differenza di questa, piccola, tiene pochi video.
 _mux_fmt_cache: dict = {}
 _MUX_FMT_CACHE_TTL = 1800
 
@@ -50,37 +50,31 @@ def _mux_formats(video_id: str, quality: str, compat: bool, hq: bool = False, co
     già yt-dlp nei dizionari formato: servono al frontend per MediaSource
     (serve un `SourceBuffer` col codec ESATTO, sennò `appendBuffer` fallisce)
     — vedi l'header `X-Mux-Codecs` in `mux_stream`.
+
+    L'estrazione è quella condivisa con /api/watch e /api/subtitles
+    (`info_video`): all'apertura di un video le richieste arrivano insieme e
+    ne pagano una sola, e un cambio di qualità non ne rifà un'altra. Qui si
+    fa solo la scelta dei formati, in locale.
     """
     key = (video_id, quality, compat, hq, codec)
     hit = _mux_fmt_cache.get(key)
     if hit and time.time() - hit[0] < _MUX_FMT_CACHE_TTL:
         return hit[1]
 
+    info = info_video(video_id)
+    if not info:
+        return None
     # compat=1 (usato dal Chromecast): forza H.264+AAC invece del meglio
     # assoluto, che sarebbe AV1+Opus e la TV non lo riprodurrebbe. hq=1 (solo
     # la riproduzione Cast) sblocca il 4K in VP9, che però va servito in WebM.
+    # WebM SOLO lì: la riproduzione normale nel browser resta sempre MP4
+    # frammentato anche con una sorgente .webm — è la strada su cui è tarato
+    # tutto il seek (`start=`, `empty_moov`, ricodifica audio sui salti), e
+    # instradarla su `-f webm` rompeva i salti su ogni video con sorgente webm.
     selector = cast_format_selector(quality, hq) if compat else adaptive_format_selector(quality, codec)
-    opts = {**ydl_opts_base(), "extract_flat": False, "format": selector}
-    with crea_ydl(opts) as ydl:
-        info = ydl.extract_info(f"https://www.youtube.com/watch?v={video_id}", download=False)
-
-    requested = info.get("requested_formats")
-    if requested and len(requested) >= 2:
-        video_fmt = next((f for f in requested if f.get("vcodec") != "none"), requested[0])
-        audio_fmt = next((f for f in requested if f.get("acodec") != "none" and f.get("vcodec") == "none"), requested[-1])
-        # WebM SOLO per il ramo Cast 4K (compat+hq, video VP9). La
-        # riproduzione normale nel browser resta sempre MP4 frammentato: il
-        # video VP9/AV1 di YouTube (spesso .webm) va in `-c copy` dentro l'MP4
-        # come prima — è la strada su cui è tarato tutto il seek (`start=`,
-        # `empty_moov`, ricodifica audio sui salti). Instradarla su `-f webm`
-        # rompeva i salti su ogni video con sorgente webm.
-        webm = compat and hq and video_fmt.get("ext") == "webm"
-        urls = (video_fmt["url"], audio_fmt["url"], "webm" if webm else "mp4", codec_mse(video_fmt), audio_fmt.get("acodec") or "")
-    else:
-        url = info.get("url")
-        if not url:
-            return None
-        urls = (url, None, "mp4", codec_mse(info), info.get("acodec") or "")
+    urls = formati_mux(info, selector, webm_ammesso=compat and hq)
+    if not urls:
+        return None
 
     _mux_fmt_cache[key] = (time.time(), urls)
     # Potatura opportunistica: senza, la cache cresce per tutta la vita del
@@ -328,9 +322,7 @@ async def mux_stream(video_id: str, p: Annotated[MuxQuery, Query()]):
     `_build_ffmpeg_cmd` ricodificando la sola traccia audio.
     """
     try:
-        urls = await asyncio.get_running_loop().run_in_executor(
-            None, _mux_formats, video_id, p.quality, p.compat, p.compat, p.codec
-        )
+        urls = await in_executor_flusso(_mux_formats, video_id, p.quality, p.compat, p.compat, p.codec)
     except Exception as ex:
         raise HTTPException(500, str(ex))
     if not urls:
@@ -342,7 +334,7 @@ async def mux_stream(video_id: str, p: Annotated[MuxQuery, Query()]):
     # Il probe serve solo alla timeline relativa: con quella sorgente il
     # `-ss` resta il secondo grezzo e ogni traccia parte dove può.
     probe = start > 0 and audio_url and container == "mp4" and not sorgente
-    seek_target = (await asyncio.get_running_loop().run_in_executor(None, _keyframe_before, video_url, start)) if probe else start
+    seek_target = (await in_executor_flusso(_keyframe_before, video_url, start)) if probe else start
     audio_aac = bool(audio_url and seek_target > 0 and container == "mp4" and not sorgente)
     # Gli URL googlevideo passano dal proxy a blocchi locale: chiesti da
     # ffmpeg così come sono ("da qui alla fine") YouTube li strozza a ~2x il
@@ -384,9 +376,7 @@ async def download_video(video_id: str, quality: str = "best"):
     di YouTube oggi è AV1+Opus.
     """
     try:
-        urls = await asyncio.get_running_loop().run_in_executor(
-            None, _mux_formats, video_id, quality, True
-        )
+        urls = await in_executor_flusso(_mux_formats, video_id, quality, True)
     except Exception as ex:
         raise HTTPException(500, str(ex))
     if not urls:

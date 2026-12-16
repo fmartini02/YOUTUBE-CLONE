@@ -13,9 +13,8 @@ come su YouTube (360p in H.264, 1080p in AV1): il caso più duro per MSE,
 che deve ricreare il SourceBuffer. Il contenuto (lampi e bip) è identico in
 tutte le varianti, quindi la sincronia si misura allo stesso modo.
 """
-import re
-
 import media_sintetici
+from formati_finti import SelezioneFinta, flussi, formati, scegli
 
 # "spons…": stessi video, ma con i segmenti SponsorBlock di server_finto.py;
 # gli altri ne sono senza, così un salto qualsiasi non finisce per caso dentro
@@ -24,19 +23,13 @@ ID_FINTI = {"provaH264xx": "h264", "provaAV1xxx": "av1", "provaVP9xxx": "vp9",
             "sponsH264xx": "h264", "sponsAV1xxx": "av1", "sponsVP9xxx": "vp9"}
 
 
-def _variante(url: str, formato: str):
-    """Variante da servire per l'URL e il selettore di formato chiesti, o None."""
+def _base(url: str):
+    """Variante dell'id nell'URL (nome della variante o id finto), o None."""
     vid = url.rsplit("v=", 1)[-1]
-    variante = vid if vid in media_sintetici.VARIANTI else ID_FINTI.get(vid)
-    altezza = re.search(r"height<=(\d+)", formato or "")
-    if variante and altezza and int(altezza.group(1)) <= 480:
-        return "h264"
-    if variante and altezza and int(altezza.group(1)) <= 720:
-        return "vp9"
-    return variante
+    return vid if vid in media_sintetici.VARIANTI else ID_FINTI.get(vid)
 
 
-class YdlFinto:
+class YdlFinto(SelezioneFinta):
     """Rimpiazza `yt_dlp.YoutubeDL` (quindi anche `crea_ydl`)."""
 
     def __init__(self, opts=None):
@@ -49,13 +42,12 @@ class YdlFinto:
         return False
 
     def extract_info(self, url: str, download: bool = False) -> dict:
-        variante = _variante(url, self.opts.get("format"))
-        if not variante:
+        base = _base(url)
+        if not base:
             return None
-        s = media_sintetici.sorgente(variante)
-        video = {"url": str(s["video"]), "ext": s["video"].suffix[1:], "vcodec": s["vcodec"],
-                 "acodec": "none", "width": 640, "height": 360, "fps": media_sintetici.FPS}
-        audio = {"url": str(s["audio"]), "ext": s["audio"].suffix[1:], "vcodec": "none", "acodec": s["acodec"]}
+        # `requested_formats` per chi estrae già con `format=` (il vecchio
+        # modo); `formats` per chi sceglie dopo, in locale (formati_mux).
+        variante = scegli(base, self.opts.get("format"))
         return {"id": url.rsplit("v=", 1)[-1], "title": f"Video di prova ({variante})",
                 "uploader": "Canale di prova", "channel_id": "UCprova", "duration": media_sintetici.DURATA,
-                "requested_formats": [video, audio]}
+                "requested_formats": flussi(variante), "formats": formati(base)}

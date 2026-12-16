@@ -4,7 +4,7 @@ conftest.py — base comune dei test del server.
 - `YTPROXY_DATA` punta a una cartella temporanea PRIMA di importare il
   server: i test non toccano mai `data/` vero (cookie, token, cronologia).
 - `client`: l'app FastAPI vera, con yt-dlp sostituito da `youtube_finto` e
-  le cache di `streaming.py` svuotate a ogni test (un URL o un keyframe
+  le cache di `streaming.py` e `ytdlp/estrazione.py` svuotate a ogni test (un URL o un keyframe
   rimasti da un test precedente nasconderebbero un errore).
 - `riferimento`: lampi e bip misurati sul sorgente stesso, la "verità"
   con cui confrontare l'uscita di /api/mux (vedi `media_sintetici.py`).
@@ -25,11 +25,16 @@ from youtube_finto import YdlFinto  # noqa: E402
 
 @pytest.fixture
 def client(monkeypatch):
+    import yt_dlp
     from main import app
     from routers import streaming
-    monkeypatch.setattr(streaming, "crea_ydl", YdlFinto)
+    from ytdlp import estrazione
+    # `crea_ydl` legge `yt_dlp.YoutubeDL` a ogni chiamata: così il finto vale
+    # ovunque (estrazione condivisa, scelta dei formati), non in un solo modulo.
+    monkeypatch.setattr(yt_dlp, "YoutubeDL", YdlFinto)
     streaming._mux_fmt_cache.clear()
     streaming._keyframe_cache.clear()
+    estrazione._cache.clear()
     # Senza `with`: niente evento di startup, quindi niente scheduler delle
     # iscrizioni né feed dei cookie che provino a parlare con YouTube.
     return TestClient(app)
