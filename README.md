@@ -111,6 +111,40 @@ Per trovare l'IP del PC:
 
 > L'indirizzo sarà tipo `192.168.1.XX` — lo script di avvio te lo stampa già pronto.
 
+### Installare come app (PWA)
+
+Dal browser YTProxy si installa come un'app, senza APK né store: icona sulla
+schermata Home e apertura a schermo intero, senza barra degli indirizzi.
+
+- **Android (Chrome)**: menu ⋮ → *Installa app* (o *Aggiungi a schermata Home*).
+- **iPhone/iPad (Safari)**: Condividi → *Aggiungi alla schermata Home*. È
+  l'unico modo di avere YTProxy come app su iOS.
+- **PC (Chrome/Edge)**: icona di installazione nella barra degli indirizzi.
+
+**Limite: HTTPS.** Il service worker, che tiene in cache l'interfaccia (HTML,
+JS, CSS, font: mai `/api`, mai i video), i browser lo attivano solo su
+`https://` o su `localhost`. Su `http://IP-DEL-PC:8090` quindi non parte:
+icona e schermo intero funzionano lo stesso, ma l'interfaccia si scarica ogni
+volta dal server (sulla LAN è comunque immediato). Per avere anche la cache
+serve un reverse proxy HTTPS davanti al server, per esempio
+[Caddy](https://caddyserver.com):
+
+```bash
+caddy reverse-proxy --from https://IP-DEL-PC:8443 --to localhost:8090 --internal-certs
+```
+
+poi si apre `https://IP-DEL-PC:8443`. Il certificato lo firma la CA locale di
+Caddy, che va installata come attendibile su ogni dispositivo
+(`~/.local/share/caddy/pki/authorities/local/root.crt`). Con un dominio vero
+(DuckDNS, Tailscale con HTTPS) basta il suo certificato, aggiungendo l'origine a
+`YTPROXY_ALLOWED_ORIGINS` (vedi `server/core/security.py`).
+
+Nell'APK e nell'app desktop il service worker non si registra mai: lì
+l'interfaccia è già nel pacchetto o arriva da `localhost`.
+
+Dopo un aggiornamento (`npm run build`) la cache si rinnova da sola: la sua
+versione è un hash del build (vedi `frontend/vite-plugin-sw.js` e `frontend/pwa/sw.js`).
+
 ### Accesso fuori casa (VPN Tailscale)
 
 1. Installa [Tailscale](https://tailscale.com) su PC e telefono (gratis)
@@ -296,14 +330,14 @@ ytproxy/
 │   │   ├── components/  # Header, Sidebar, VideoCard, player, commenti…
 │   │   ├── hooks/       # useCast, useInfiniteScroll, usePrefs…
 │   │   └── pages/       # Home, Ricerca, Video, Canale, Iscrizioni, Impostazioni…
-│   ├── public/cast-receiver.html
+│   ├── public/          # cast-receiver.html, manifest.webmanifest, icone della PWA
+│   ├── pwa/sw.js        # modello del service worker (dist/sw.js lo genera il build)
 │   ├── dist/            # build servita dal server (versionata)
 │   └── android/         # progetto Capacitor
 ├── electron/            # app desktop (avvia il server Python)
 ├── data/                # cookie, token, cache, cronologia (non versionati)
 ├── scripts/             # avvio, build APK, controllo dello stile del codice
 ├── docker/              # immagine, compose ed entrypoint per l'alternativa Docker
-├── DOCS/COLLAUDO.md     # elenco feature + condizione per dire "funziona"
 ├── Makefile             # scorciatoie `make up/down/logs/...` per Docker
 └── README.md
 ```
