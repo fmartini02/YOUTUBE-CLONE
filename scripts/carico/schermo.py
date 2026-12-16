@@ -14,6 +14,7 @@ import time
 
 import sistema
 from tabella import testo
+from verdetto import dettagli_passo
 
 TERMINALE = sys.stdout.isatty()
 COLORI = TERMINALE and not os.environ.get("NO_COLOR")
@@ -31,20 +32,22 @@ def progresso(n: int, trascorso: float, durata: float, stat: dict) -> None:
     larghezza = shutil.get_terminal_size((100, 24)).columns
     pieni = int(20 * min(1.0, trascorso / durata))
     riga = (f"  {n:>3} utenti  [{'█' * pieni}{'░' * (20 - pieni)}] {trascorso:3.0f}/{durata:.0f} s"
-            f"  flussi {stat['aperture']} · salti {stat['salti']}+{stat['salti_buffer']} nel buffer"
-            f" · errori {stat['errori']} · API {sum(stat['err_api'].values())}")
+            f"  video {stat['video']} · salti {stat['salti']}+{stat['salti_buffer']} nel buffer"
+            f" · errori {stat['errori']} · API {sum(sum(m.values()) for m in stat['err_api'].values())}")
     print("\r\033[K" + riga[:larghezza - 1], end="", flush=True)
 
 
 def riepilogo(riga: dict) -> None:
-    """Una riga compatta per il passo appena finito (al posto di quella di avanzamento)."""
+    """Una riga compatta per il passo appena finito (al posto di quella di avanzamento), e il perché se va male."""
     ok = riga["esito"] == "OK"
     larghezza = shutil.get_terminal_size((100, 24)).columns if TERMINALE else 1000
-    parti = [f"avvio p95 {testo(riga['avvio p95'], 2)} s", f"stallo {testo(riga['stallo'], 1)} %",
-             f"errori {riga['errori']}", f"API {riga['err api']}", f"CPU py {testo(riga['cpu py'], 0)} %",
-             f"RAM lib {testo(riga['ram lib'], 0)} MB"]
+    parti = [f"apertura p95 {testo(riga['apertura p95'], 2)} s", f"salto p95 {testo(riga['salto p95'], 2)} s",
+             f"stallo {testo(riga['stallo'], 1)} %", f"errori {riga['errori']}", f"API {riga['err api']}",
+             f"CPU py {testo(riga['cpu py'], 0)} %", f"RAM lib {testo(riga['ram lib'], 0)} MB"]
     testo_riga = f"{'✓' if ok else '✗'} {riga['utenti']:>3} utenti  " + " · ".join(parti)
     print(("\r\033[K" if TERMINALE else "") + stile(testo_riga[:larghezza - 1], VERDE if ok else ROSSO), flush=True)
+    for dettaglio in dettagli_passo(riga):
+        print(stile(f"      {dettaglio}"[:larghezza - 1], GIALLO), flush=True)
 
 
 def colora(chiave: str, riga: dict, cella: str) -> str:

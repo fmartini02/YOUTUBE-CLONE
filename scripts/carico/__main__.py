@@ -40,6 +40,7 @@ import report  # noqa: E402
 import schermo  # noqa: E402
 import sistema  # noqa: E402
 import tabella  # noqa: E402
+import verdetto  # noqa: E402
 from utente import utente  # noqa: E402
 
 FINTI = "provaH264xx"
@@ -57,7 +58,9 @@ OPZIONI = [  # (opzione, predefinito, aiuto); il tipo è quello del predefinito
     ("--scelta", 8.0, "media dei secondi fra un video e il successivo"),
     ("--mse-s", 60.0, "buffer del player in secondi (MSE_TARGET_AHEAD_S)"),
     ("--browser-mb", 100.0, "MB che il browser scarica oltre il buffer (vedi proxy_blocchi.py)"),
-    ("--max-avvio", 4.0, "soglia OK dell'avvio p95 (s)"),
+    ("--max-apertura", 8.0, "soglia OK dell'apertura di un video nuovo, p95 (s)"),
+    ("--max-salto", 3.0, "soglia OK della ripartenza dopo un salto, p95 (s)"),
+    ("--timeout-api", 30.0, "secondi prima di dare per fallita una chiamata della pagina"),
     ("--max-stallo", 2.0, "soglia OK dello stallo (%%)"),
     ("--larghezza", 0, "colonne della tabella (0 = quelle del terminale)"),
     ("--pid", 0, "pid del server (0 = cercato da solo)"),
@@ -99,8 +102,9 @@ async def _campionatore(radice, campioni: list, fermo: asyncio.Event, mostra) ->
 
 async def _passo(cfg, n: int, radice, durata: float, avanzamento: bool):
     """N utenti per `durata` secondi → (riga della tabella, statistiche grezze)."""
-    stat = {"avvii": [], "api": {}, "err_api": {}, "aperture": 0, "salti": 0, "salti_buffer": 0, "pause": 0,
-            "stallo": 0.0, "stalli": 0, "visto": 0.0, "byte": 0, "errori": 0}
+    stat = {"aperture_t": [], "salti_t": [], "api": {}, "err_api": {}, "motivi_err": {}, "video": 0,
+            "aperture": 0, "salti": 0, "salti_buffer": 0, "pause": 0, "stallo": 0.0, "stalli": 0,
+            "visto": 0.0, "byte": 0, "errori": 0}
     campioni, fermo = [], asyncio.Event()
     t0 = time.monotonic()
     mostra = (lambda: schermo.progresso(n, time.monotonic() - t0, durata, stat)) if avanzamento else None
@@ -130,13 +134,12 @@ async def main() -> None:
     if cfg.monitor:
         return await schermo.monitor(radice)
     await _riscalda(cfg)
-    righe, ultimo_errore = [], ""
+    righe = []
     try:
         for n in cfg.passi:
-            riga, stat = await _passo(cfg, n, radice, cfg.durata, True)
+            riga, _ = await _passo(cfg, n, radice, cfg.durata, True)
             schermo.riepilogo(riga)
             righe.append(riga)
-            ultimo_errore = stat.get("ultimo_errore", ultimo_errore)
             if len(righe) >= 2 and all(r["esito"] == "KO" for r in righe[-2:]):
                 print("Due passi KO di fila: mi fermo qui.")
                 break
@@ -145,7 +148,7 @@ async def main() -> None:
     if righe:
         print()
         tabella.stampa(righe, report.COLONNE, report.FISSE, schermo.colora, cfg.larghezza)
-    report.verdetto(righe, ultimo_errore)
+    verdetto.stampa_verdetto(righe)
 
 
 if __name__ == "__main__":

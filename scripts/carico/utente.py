@@ -27,9 +27,13 @@ from visione import Visione
 
 
 def _chiudi(stat: dict, orologio: Orologio, visione: Visione, esito: str) -> str:
-    """Registra in `stat` un flusso chiuso; se è un salto, prepara la riapertura."""
+    """
+    Registra in `stat` un flusso chiuso; se è un salto, prepara la riapertura.
+    L'attesa va fra le APERTURE se era il primo flusso del video (estrazione
+    compresa, con YouTube vero), fra i SALTI se era una riapertura.
+    """
     if orologio.avvio is not None:
-        stat["avvii"].append(orologio.avvio)
+        (stat["salti_t"] if visione.riaperture else stat["aperture_t"]).append(orologio.avvio)
     stat["stallo"] += orologio.stallo
     stat["stalli"] += orologio.stalli
     stat["visto"] += orologio.visto
@@ -82,6 +86,7 @@ async def _sessione(client, cfg, stat: dict, visione: Visione, limite: float) ->
 async def _guarda(client, cfg, stat: dict, video: str, limite: float) -> None:
     """Apre la pagina di `video` e lo guarda secondo il piano, riaprendo il flusso a ogni salto lontano."""
     visione = Visione(cfg, video)
+    stat["video"] += 1
     pagina = asyncio.create_task(carica_pagina(client, cfg, stat, visione))
     try:
         esito = "riapri"
@@ -105,6 +110,9 @@ async def utente(client, cfg, stat: dict, limite: float, indice: int) -> None:
         try:
             await _guarda(client, cfg, stat, video, limite)
         except (httpx.HTTPError, RuntimeError, ValueError) as errore:
+            # RuntimeError porta già il motivo (es. "/api/mux HTTP 500"); per gli
+            # errori di rete basta il tipo (ReadTimeout, ConnectError...).
+            motivo = str(errore)[:80] if isinstance(errore, RuntimeError) else type(errore).__name__
             stat["errori"] += 1
-            stat["ultimo_errore"] = f"{type(errore).__name__}: {errore}"[:160]
+            stat["motivi_err"][motivo] = stat["motivi_err"].get(motivo, 0) + 1
         await asyncio.sleep(max(0.0, min(random.uniform(0.3, 1.7) * cfg.scelta, limite - time.monotonic())))

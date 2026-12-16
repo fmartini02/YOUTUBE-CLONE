@@ -41,7 +41,7 @@ class Visione:
     def __init__(self, cfg, video: str):
         self.video, self.eventi, self.durata = video, _piano(cfg), 0.0
         self.base, self.visto_prima, self.prossimo = 0.0, 0.0, 0.0
-        self.locali, self.pause, self.avanti = 0, 0, cfg.mse_s
+        self.locali, self.pause, self.avanti, self.riaperture = 0, 0, cfg.mse_s, 0
 
     def applica(self, orologio, disponibile: float):
         """Esegue gli eventi ormai dovuti → None, 'riapri' (salto fuori dal buffer) o 'fine'."""
@@ -69,3 +69,4 @@ class Visione:
         """Il flusso si riapre da `prossimo`: quanto visto finora resta nel conto del piano."""
         self.visto_prima += orologio.visto
         self.base = self.prossimo
+        self.riaperture += 1

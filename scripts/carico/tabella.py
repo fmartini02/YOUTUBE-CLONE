@@ -9,7 +9,8 @@ FISSE (es. il numero di utenti all'inizio e l'esito alla fine), così ogni
 blocco si legge da solo.
 
 Una colonna è `(gruppo, chiave, titolo, unità, decimali)`: `decimali` None
-per interi e testo. I numeri vanno a destra, con la virgola decimale.
+per interi e testo. I numeri vanno a destra, con la virgola decimale; un
+valore con l'attributo `pochi` vero (report.Stima) esce con un asterisco.
 """
 import shutil
 
@@ -22,7 +23,7 @@ def testo(valore, decimali) -> str:
         return "–"
     if decimali is None or not isinstance(valore, (int, float)):
         return str(valore)
-    return f"{valore:.{decimali}f}".replace(".", ",")
+    return f"{valore:.{decimali}f}".replace(".", ",") + ("*" if getattr(valore, "pochi", False) else "")
 
 
 def _gruppi(colonne: list) -> list:
