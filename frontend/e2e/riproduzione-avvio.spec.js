@@ -21,13 +21,11 @@ for (const [codec, id] of VIDEO) {
   });
 }
 
-// BUG NOTO (trovato da questi test): con l'autoplay spento nelle Impostazioni
-// il video parte lo stesso quasi sempre (7 aperture su 8, misurato). Il
-// player decide all'apertura con `prefs.autoplay`, ma le preferenze arrivano
-// da /api/prefs DOPO: fino ad allora vale il predefinito (acceso, in
-// hooks/usePrefs.jsx). `test.fail`: quando verrà corretto, questo segno va tolto.
+// Regressione: con l'autoplay spento il video partiva lo stesso 7 aperture su
+// 8, perché il player decideva all'apertura prima che /api/prefs rispondesse
+// (fino ad allora vale il predefinito acceso, hooks/usePrefs.jsx). Ora
+// l'apertura aspetta le preferenze, come aspetta il punto di ripresa.
 test("con l'autoplay spento il video resta fermo", async ({ page, request }) => {
-  test.fail(true, "BUG noto: l'autoplay spento è ignorato se le preferenze arrivano dopo l'apertura");
   await request.patch("/api/prefs", { data: { autoplay: false } });
   try {
     for (let i = 0; i < APERTURE; i++) {
