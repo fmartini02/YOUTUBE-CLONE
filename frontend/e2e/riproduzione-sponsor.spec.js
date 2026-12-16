@@ -31,15 +31,11 @@ for (const [codec, id] of VIDEO) {
   });
 }
 
-// BUG NOTO (trovato da questi test): sul telefono l'avviso "Sponsor saltato ·
-// Annulla" resta 6 s (AVVISO_MS in SponsorOverlay.jsx) a metà altezza del
-// video e copre il centro e il terzo destro: in quel tempo il tocco al centro
-// non fa niente, e il doppio tocco per andare avanti finisce su "Annulla" —
-// il video torna INDIETRO, dentro lo sponsor appena saltato.
-// `test.fail`: quando verrà corretto il test passerà, Playwright lo segnalerà,
-// e questo segno andrà tolto.
+// Regressione: sul telefono l'avviso "Sponsor saltato · Annulla" (6 s) stava
+// a metà altezza del video, sopra il terzo destro: il doppio tocco per andare
+// avanti finiva su "Annulla" e riportava il video DENTRO lo sponsor appena
+// saltato. Ora sul touch sta in alto a destra e solo il bottone prende i tocchi.
 test("doppio tocco mentre c'è l'avviso \"Sponsor saltato\"", async ({ page }) => {
-  test.fail(true, "BUG noto: l'avviso SponsorBlock copre il lato destro del video per 6 s");
   const ctx = await apri(page, "sponsAV1xxx");
   await passo(ctx, "arrivo allo sponsor", p => toccaBarra(p, 0.6), { salto: () => 36, margine: 1.2, velocita: null, attesaMs: 5000 });
   await passo(ctx, "doppio tocco → subito dopo il salto", p => tocchi(p, "destra", 2), { salto: t => entro(t + 10), margine: 1.6, attesaMs: 3500 });
