@@ -205,6 +205,11 @@ export default function VideoPlayer({
   // farebbe riaprire il flusso di un video già partito.
   const autoplayRef = useRef(autoplay);
   useEffect(() => { autoplayRef.current = autoplay; }, [autoplay]);
+  // Se il video deve muoversi a flusso aperto: lo fissa l'apertura (autoplay o
+  // stato di prima) e lo cambiano i tocchi su play/pausa anche mentre il flusso
+  // si sta ancora aprendo. useStreamSource lo legge solo alla fine, dopo il
+  // load() che annullerebbe un play() fatto prima (issue #28).
+  const volutoRef = useRef(false);
 
   // Apre/segue il flusso: MediaSource quando possibile (barra di buffering
   // vera anche da fermo), <video src> come ripiego — vedi useStreamSource.js.
@@ -268,6 +273,7 @@ export default function VideoPlayer({
     const nuovo = caricatoRef.current !== videoId;
     const deveAndare = nuovo ? autoplayRef.current : playing;
     caricatoRef.current = videoId;
+    volutoRef.current = deveAndare;
 
     setBuffering(true);
     setPosition(stream.start);
@@ -290,7 +296,7 @@ export default function VideoPlayer({
     // dove si era arrivati, non dall'inizio.
     flusso.apri(v, {
       videoId, quality: sorgente, start: stream.start,
-      durata: durataNota, durataOra: () => durataRef.current, rate, autoplay: deveAndare, muxUrl: api.muxUrl,
+      durata: durataNota, durataOra: () => durataRef.current, rate, autoplay: () => volutoRef.current, muxUrl: api.muxUrl,
       // `onProgress` sul <video> (sotto) copre il ripiego <video src>, ma con
       // MediaSource l'evento nativo "progress" non è garantito ad ogni
       // append: questa callback, chiamata dalla pompa dopo ogni scrittura
@@ -306,7 +312,9 @@ export default function VideoPlayer({
       // video non aveva mai davvero cominciato a scorrere. Qui si spegne a
       // mano, così resta il grande tasto play al posto dello spinner — un
       // tocco dell'utente è un gesto genuino e ha più probabilità di riuscire.
-      onAutoplayFailed: () => setBuffering(false),
+      // Un play() chiesto dall'utente (tocco su ▶ durante l'apertura) che
+      // fallisce davvero lo si dice, invece di tornare in silenzio su ▶.
+      onAutoplayFailed: e => { setBuffering(false); if (!deveAndare) avvisaPlayFallito(e); },
     }).finally(() => { if (volo.riaperture === mia) volo.attivo = false; });
     if (!deveAndare) setBuffering(false);
     // `sorgente` e non `quality`/`fitScreen`: è l'unica parte della qualità
@@ -434,6 +442,12 @@ export default function VideoPlayer({
   useEffect(() => { if (seekRequest) seekTo(seekRequest.t); }, [seekRequest]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Play / pausa, volume, schermo intero ───────────────────────────────
+  // AbortError non è un fallimento: è il play() interrotto da un load() (salto,
+  // riapertura), e la riapertura riparte da sé se il video deve muoversi.
+  const avvisaPlayFallito = useCallback((e) => {
+    if (e?.name === "AbortError") return;
+    onNotice?.("Il video non parte: riprova, o cambia qualità dalle impostazioni");
+  }, [onNotice]);
   const togglePlay = useCallback(() => {
     const v = videoRef.current;
     if (!v) return;
@@ -442,9 +456,10 @@ export default function VideoPlayer({
     // qui in poi la pausa non è più "in attesa di un margine".
     rebufferingRef.current = false;
     setRebuffering(false);
-    if (v.paused) v.play().catch(() => {});
+    volutoRef.current = v.paused;
+    if (v.paused) v.play().catch(avvisaPlayFallito);
     else v.pause();
-  }, []);
+  }, [avvisaPlayFallito]);
 
   // Comandi espliciti per il widget (e la finestra PiP di Android): lì l'icona
   // mostra "in riproduzione" anche durante uno stallo, quando il video è in
@@ -453,11 +468,13 @@ export default function VideoPlayer({
   const riproduci = useCallback(() => {
     rebufferingRef.current = false;
     setRebuffering(false);
-    videoRef.current?.play().catch(() => {});
-  }, []);
+    volutoRef.current = true;
+    videoRef.current?.play().catch(avvisaPlayFallito);
+  }, [avvisaPlayFallito]);
   const pausa = useCallback(() => {
     rebufferingRef.current = false;
     setRebuffering(false);
+    volutoRef.current = false;
     videoRef.current?.pause();
   }, []);
   // PiP di Android: stato e comandi della finestra (no-op fuori dall'APK).

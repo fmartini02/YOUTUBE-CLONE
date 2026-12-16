@@ -46,9 +46,7 @@ test("con l'autoplay spento il video resta fermo", async ({ page, request }) => 
 // riproduzione e la posizione avanzare. /api/mux ritardato di 3 s come
 // l'estrazione yt-dlp del server vero (secondi sul Raspberry): il ▶ compariva
 // subito, e il tocco arrivava prima che il flusso fosse aperto.
-// test.fail: bug noto, il play() sul <video> ancora senza sorgente viene
-// annullato dal load() dell'apertura, che è senza autoplay.
-test.fail("con l'autoplay spento, un tocco su ▶ fa partire il video", async ({ page, request }) => {
+test("con l'autoplay spento, un tocco su ▶ fa partire il video", async ({ page, request }) => {
   await request.patch("/api/prefs", { data: { autoplay: false } });
   await page.route("**/api/mux/**", async route => {
     await new Promise(r => setTimeout(r, 3000));

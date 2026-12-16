@@ -168,7 +168,14 @@ async function apriStream(handleRef, retryRef, genRef, video, opt) {
   // questa è ancora l'apertura più recente: una scavalcata rifiuta sempre
   // (chiusa da `handleRef.current?.chiudi()` sopra), ma quella non è colpa
   // sua e non deve spegnere il buffering della NUOVA apertura in corso.
-  if (autoplay) video.play().catch(() => { if (genRef.current === mia) onAutoplayFailed?.(); });
+  //
+  // `autoplay` è una funzione letta QUI, a flusso aperto, e non un valore
+  // fissato all'inizio: il fetch di /api/mux dura quanto l'estrazione yt-dlp
+  // (secondi sul Raspberry), e un tocco su ▶ arrivato nel frattempo faceva
+  // play() su un <video> ancora senza sorgente, annullato subito dal load()
+  // qui sopra: il video tornava in pausa a 0:00 (issue #28).
+  const vai = typeof autoplay === "function" ? autoplay() : autoplay;
+  if (vai) video.play().catch(e => { if (genRef.current === mia) onAutoplayFailed?.(e); });
   else video.preload = "auto";
 }
 
