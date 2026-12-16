@@ -1,4 +1,4 @@
-const YTPROXY_SW = {"versione":"653b57277717","file":["/assets/index-BrHOsGXg.js","/assets/index-Cd58s4rp.css","/assets/material-symbols-outlined-BoItRTd7.woff2","/assets/roboto-latin-ccAYIvAh.woff2","/icons/apple-touch-icon.png","/icons/icon-192.png","/icons/icon-512.png","/icons/icon-maskable-512.png","/index.html","/manifest.webmanifest"]};
+const YTPROXY_SW = {"versione":"9a4b040252f2","file":["/assets/index-B42sGwp5.css","/assets/index-Db53j3mM.js","/assets/material-symbols-outlined-BoItRTd7.woff2","/assets/roboto-latin-ccAYIvAh.woff2","/icons/apple-touch-icon.png","/icons/icon-192.png","/icons/icon-512.png","/icons/icon-maskable-512.png","/index.html","/manifest.webmanifest"]};
 /**
  * sw.js — service worker della PWA: tiene in cache SOLO la shell dell'app.
  *

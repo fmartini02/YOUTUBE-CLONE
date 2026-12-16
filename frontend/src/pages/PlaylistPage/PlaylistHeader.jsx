@@ -27,11 +27,13 @@ function Copertina({ playlist }) {
  * apre il primo video DENTRO la playlist (`listId`), così nella pagina video
  * compare il pannello e a fine video si passa al successivo.
  */
-export default function PlaylistHeader({ playlist, caricati, primo, navigate }) {
+export default function PlaylistHeader({ playlist, caricati, primo, navigate, vuota }) {
   const autore = playlist.local ? "Solo su questo server, senza account" : null;
+  // Senza video niente copertina: in orizzontale occupava tutto il primo
+  // schermo e il messaggio «Nessun video salvato» restava due scroll più giù.
   return (
-    <div className="playlist-header">
-      <Copertina playlist={playlist} />
+    <div className={`playlist-header${vuota ? " playlist-header-vuota" : ""}`}>
+      {!vuota && <Copertina playlist={playlist} />}
       <div className="playlist-header-info">
         <h1 className="playlist-header-title">{playlist.title || "Playlist"}</h1>
         <div className="playlist-header-sub">
@@ -42,7 +44,7 @@ export default function PlaylistHeader({ playlist, caricati, primo, navigate }) 
         {primo && (
           <button className="action-btn primary playlist-play-all"
             onClick={() => navigate("video", { videoId: primo.id, listId: playlist.id })}>
-            ▶ Riproduci tutto
+            <span className="material-symbols-outlined" aria-hidden="true">play_arrow</span> Riproduci tutto
           </button>
         )}
       </div>

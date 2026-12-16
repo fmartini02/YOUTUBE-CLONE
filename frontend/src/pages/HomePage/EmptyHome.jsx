@@ -14,7 +14,7 @@ function EmptyHomeReason({ emptyReason, navigate }) {
 export default function EmptyHome({ emptyReason, navigate }) {
   return (
     <div style={{ textAlign: "center", padding: 60, color: "var(--text2)" }}>
-      <span className="material-symbols-outlined" style={{ fontSize: 48, marginBottom: 12 }}>{emptyReason ? "lock" : "search_off"}</span>
+      <span className="material-symbols-outlined stato-vuoto-icona" aria-hidden="true">{emptyReason ? "lock" : "search_off"}</span>
       {emptyReason ? <EmptyHomeReason emptyReason={emptyReason} navigate={navigate} /> : <div>Nessun video trovato.</div>}
     </div>
   );

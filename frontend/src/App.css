@@ -1420,7 +1420,13 @@ html[data-pip] .player-wrap > :not(video):not(.player-spinner) { display: none !
   .related-sidebar { order: 2; width: 100%; }
   .video-comments { order: 3; }
 
-  .video-grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+  /* 240px e non 180: col telefono in orizzontale (~870px utili) le colonne
+     erano 4 e titolo e statistiche andavano a capo su 4-5 righe, schiacciati
+     dall'avatar (issue #36). Canale e statistiche su una riga con ellissi. */
+  .video-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px 12px; }
+  .video-info .avatar { width: 32px; height: 32px; }
+  .video-channel, .video-stats { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .video-title { font-size: 14px; }
 }
 
 @media (max-width: 600px) {
@@ -1606,3 +1612,7 @@ html[data-pip] .player-wrap > :not(video):not(.player-spinner) { display: none !
 }
 .home-invito-cookie > span:nth-child(2) { flex: 1; min-width: 200px; }
 .home-invito-cookie strong { color: var(--text); }
+
+/* Icona grande degli stati vuoti (home, playlist, iscrizioni...): Material
+   Symbols al posto delle emoji, che cambiano aspetto da un telefono all'altro. */
+.stato-vuoto-icona { display: block; font-size: 48px; margin: 0 auto 12px; color: var(--text3); }
