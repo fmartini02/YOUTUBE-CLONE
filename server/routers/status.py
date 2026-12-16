@@ -4,13 +4,19 @@ import socket
 from fastapi import APIRouter
 
 from core.config import SERVER_PORT
+from ytdlp import limiti
 
 router = APIRouter()
 
 
 @router.get("/api/health")
 async def health():
-    return {"status": "ok"}
+    """
+    Il server risponde; in `youtube` l'ultimo limite imposto da YouTube
+    (429 / verifica anti-bot), quando è successo e se la pausa che ne segue
+    è ancora in corso (vedi ytdlp/limiti.py).
+    """
+    return {"status": "ok", "youtube": limiti.stato()}
 
 
 @router.get("/api/lan-address")

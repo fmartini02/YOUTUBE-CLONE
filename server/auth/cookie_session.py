@@ -74,9 +74,14 @@ def crea_ydl(opts: dict):
     cookie sono l'unica copia che abbiamo. Finché invece la sessione è viva si
     salva normalmente — è necessario, YouTube ruota i cookie ad ogni richiesta
     e si aspetta che il client usi i nuovi.
+
+    Installa anche il logger che riconosce i limiti di YouTube (429, verifica
+    anti-bot, vedi ytdlp/logger_limiti.py): con `ignoreerrors` è l'unico punto
+    da cui quei messaggi passano per ogni estrazione.
     """
     import yt_dlp
-    ydl = yt_dlp.YoutubeDL(opts)
+    from ytdlp.logger_limiti import LoggerLimiti
+    ydl = yt_dlp.YoutubeDL({"logger": LoggerLimiti(), **opts})
     if not opts.get("cookiefile"):
         return ydl
 

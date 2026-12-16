@@ -77,6 +77,41 @@ bianco + bip agli stessi istanti, H.264/AV1/VP9), vedi `server/tests/media_sinte
 - Una regressione nuova del player si chiude prima con un passo che la
   riproduce, poi con la correzione.
 
+## yt-dlp: cosa fornisce
+
+Verificato con yt-dlp 2026.03.17; un campo può valere `None`.
+
+- **Video** (`extract_info`): oltre a titolo, descrizione, canale e date,
+  - statistiche: `view_count`, `like_count`, `comment_count`,
+    `channel_follower_count` (arrotondato). I Non mi piace non esistono;
+  - stato: `live_status` (`not_live`, `is_live`, `is_upcoming`, `was_live`,
+    `post_live`), `concurrent_view_count`, `release_timestamp`, `media_type`
+    (`video`, `short`, `livestream`, `clip`), `availability`, `age_limit`,
+    `categories`, `creators`;
+  - `chapters`, `heatmap` (~100 segmenti `{start_time, end_time, value 0–1}`),
+    `subtitles` e `automatic_captions` (anche in `vtt`), `thumbnails`;
+  - `formats`: `url` (scade dopo alcune ore), `protocol`, `vcodec`/`acodec`,
+    `width`/`height`/`fps`, `dynamic_range` (HDR), `tbr`/`vbr`/`abr`,
+    `filesize`, `language` (tracce audio in più lingue).
+- **Commenti** (`getcomments=True`, `max_comments` e `comment_sort` in
+  `extractor_args`): `text`, `author*`, `like_count`, `timestamp`, `parent`
+  (risposte), `is_pinned`, `is_favorited`, `author_is_uploader`, `author_is_verified`.
+- **Canale e playlist** (`extract_flat=True`): l'intestazione ha titolo, iscritti,
+  miniature e `playlist_count`; le voci solo `id`, `title`, `duration`,
+  `thumbnails`. Per il resto serve un `extract_info` sul singolo video.
+- **Ricerca** (`ytsearchN:`): le voci hanno già `live_status`, `view_count`,
+  `channel_is_verified`.
+- **Feed con i cookie**: `:ytsubs`, `:ytrec`, `:ythistory`, `:ytwatchlater`,
+  `:ytfav`, `:ytnotif`, `https://www.youtube.com/feed/channels`.
+- **Dirette**: solo formati HLS (`m3u8_native`, H.264 + AAC già uniti, fino a
+  1080p) e `duration: None`. `/api/mux` non le gestisce (issue #21).
+
+Nel progetto yt-dlp serve per la pagina video, i formati, la ricerca, le
+playlist e il ripiego dei commenti; feed e iscrizioni passano soprattutto dalla
+YouTube Data API. **Ancora non usati**: `heatmap`, stato delle dirette,
+`media_type`, audio in più lingue e HDR, commenti fissati, cuore e risposte
+(scartate in `server/routers/comments_ytdlp.py`), feed con i cookie.
+
 ## Git
 
 - Non lavorare su `main`: crea un branch (`feat/`, `fix/`, `refactor/`, `docs/`,

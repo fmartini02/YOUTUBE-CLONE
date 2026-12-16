@@ -1,6 +1,6 @@
 import Sidebar from "../components/Sidebar";
 import Header from "../components/Header";
-import CookieWarningBanner from "./CookieWarningBanner";
+import BarraAvvisi from "./BarraAvvisi";
 import AppRoutes from "./AppRoutes";
 
 // Col widget aperto sopra una pagina che non è quella del video, le pagine
@@ -11,18 +11,16 @@ function spazioInFondo(mini) {
   return { paddingBottom: mini ? "calc(24px + var(--mini-w) * 9 / 16)" : 24 };
 }
 
-export default function AppLayout({ nav, cookie, sidebarOpen, setSidebarOpen }) {
+export default function AppLayout({ nav, avvisi, sidebarOpen, setSidebarOpen }) {
   const mini = !!nav.widget && nav.page !== "video";
   return (
-    <div className="app" data-sidebar={sidebarOpen} data-cookie-banner={cookie.cookieWarning} data-mini={mini}>
+    <div className="app" data-sidebar={sidebarOpen} data-cookie-banner={avvisi.visibile} data-mini={mini}>
       <Header
         navigate={nav.navigate} currentQuery={nav.pageParams.query || ""}
         sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} authStatus={nav.authStatus}
       />
 
-      {cookie.cookieWarning && (
-        <CookieWarningBanner cookieReason={cookie.cookieReason} onUpdate={() => nav.navigate("settings")} onDismiss={cookie.dismiss} />
-      )}
+      <BarraAvvisi avvisi={avvisi} navigate={nav.navigate} />
 
       <div className="app-body">
         <Sidebar open={sidebarOpen} navigate={nav.navigate} currentPage={nav.page} currentParams={nav.pageParams} authStatus={nav.authStatus} />

@@ -8,6 +8,7 @@ from typing import Callable
 
 from auth import oauth_status
 from sync.runner import esegui_sync
+from ytdlp.limiti import secondi_di_pausa
 
 SYNC_INTERVAL = 3600  # 1 ora
 
@@ -27,6 +28,11 @@ class SyncScheduler:
 
     async def _loop(self, state, ydl_opts_fn):
         while True:
+            # Dopo un limite di YouTube il giro si rimanda a fine pausa:
+            # insistere con una scansione di tutti i canali lo allungherebbe.
+            pausa = secondi_di_pausa()
+            if pausa:
+                await asyncio.sleep(pausa)
             if oauth_status.is_authenticated(state):
                 await esegui_sync(self, state, ydl_opts_fn)
             await asyncio.sleep(SYNC_INTERVAL)

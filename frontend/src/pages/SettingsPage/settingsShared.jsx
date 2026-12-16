@@ -1,8 +1,11 @@
 // Pezzi di UI riusati da più sezioni di Impostazioni.
 
-export function Section({ title, icon, children }) {
+export function Section({ title, icon, children, id }) {
+  // scrollMarginTop: chi ci salta con scrollIntoView (es. il pulsante "Cookie"
+  // del banner dei limiti) non deve finire sotto l'header fisso.
+  const margine = "calc(var(--header-height) + var(--banner-height) + 12px)";
   return (
-    <div style={{ background: "var(--bg2)", borderRadius: 12, padding: 20, marginBottom: 16 }}>
+    <div id={id} style={{ background: "var(--bg2)", borderRadius: 12, padding: 20, marginBottom: 16, scrollMarginTop: margine }}>
       <h2 style={{ fontSize: 16, fontWeight: 600, marginBottom: 16, display: "flex", alignItems: "center", gap: 8 }}>
         <span>{icon}</span> {title}
       </h2>

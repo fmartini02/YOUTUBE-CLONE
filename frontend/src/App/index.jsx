@@ -8,7 +8,7 @@ import { useAppNavigation } from "./useAppNavigation";
 import { useBackButton } from "./useBackButton";
 import { usePipMode } from "./usePipMode";
 import { useAuthStatusPolling } from "./useAuthStatusPolling";
-import { useCookieWarning } from "./useCookieWarning";
+import { useAvvisi } from "./BarraAvvisi";
 import AppLayout from "./AppLayout";
 import "../App.css";
 
@@ -46,7 +46,7 @@ function AppInterno() {
   const nav = useAppNavigation(mobileLayout, setSidebarOpen, castRef);
   usePipMode(nav);
   useBackButton(sidebarOpen, setSidebarOpen, nav.depthRef);
-  const cookie = useCookieWarning(auth.authStatus);
+  const avvisi = useAvvisi(auth);
 
   if (!auth.serverReady) {
     return <ServerSetup onDone={() => auth.setServerReady(true)} />;
@@ -59,7 +59,7 @@ function AppInterno() {
       <WatchProgressProvider>
         <AppLayout
           nav={{ ...nav, authStatus: auth.authStatus, loadAuthStatus: auth.loadAuthStatus }}
-          cookie={cookie} sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen}
+          avvisi={avvisi} sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen}
         />
       </WatchProgressProvider>
     </CastContext.Provider>
