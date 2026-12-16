@@ -501,7 +501,7 @@ body {
   background: rgba(255,255,255,0.25); border-radius: 2px;
   transition: height 0.1s;
 }
-.player-progress:hover .player-progress-track { height: 6px; }
+@media (hover: hover) { .player-progress:hover .player-progress-track { height: 6px; } }
 .player-progress-buffer {
   position: absolute; top: 0; bottom: 0;
   background: rgba(255,255,255,0.45); border-radius: 2px;
@@ -516,7 +516,7 @@ body {
   transform: translateY(-50%) scale(0);
   transition: transform 0.1s;
 }
-.player-progress:hover .player-progress-handle { transform: translateY(-50%) scale(1); }
+@media (hover: hover) { .player-progress:hover .player-progress-handle { transform: translateY(-50%) scale(1); } }
 /* Segmenti SponsorBlock (VideoPlayer/SponsorOverlay.jsx): sopra buffer e
    avanzamento, sotto la maniglia, come nell'estensione. Il colore è della
    categoria, inline. */
@@ -541,7 +541,7 @@ body {
   display: flex; align-items: center; justify-content: center;
   opacity: 0.92; transition: opacity 0.15s, background 0.15s;
 }
-.player-btn:hover { opacity: 1; background: rgba(255,255,255,0.12); }
+@media (hover: hover) { .player-btn:hover { opacity: 1; background: rgba(255,255,255,0.12); } }
 .player-btn .material-symbols-outlined { font-size: 24px; }
 /* Sottolineatura del CC acceso: stesso segnale che usa YouTube. */
 .player-btn.on { position: relative; }
@@ -585,7 +585,10 @@ body {
   background: rgba(0,0,0,0.55); color: #fff; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
 }
-.player-big-play:hover { background: var(--accent); }
+/* I :hover del player solo dove esiste davvero un puntatore che passa sopra:
+   col dito l'hover resta attivo dopo il tocco, e il pulsante restava rosso
+   come "premuto" (#29). */
+@media (hover: hover) { .player-big-play:hover { background: var(--accent); } }
 .player-big-play .material-symbols-outlined { font-size: 40px; }
 
 /* ── Riscontro del doppio tocco (±10 s) ────────────────────────────────── */
@@ -654,7 +657,7 @@ body {
   padding: 8px 14px; font-size: 13px; color: var(--text);
   cursor: pointer; transition: background 0.15s;
 }
-.player-settings-item:hover { background: rgba(255,255,255,0.08); }
+@media (hover: hover) { .player-settings-item:hover { background: rgba(255,255,255,0.08); } }
 .player-settings-item.active { color: var(--accent); font-weight: 600; }
 
 /* Voce con il valore corrente a destra (es. "Riproduzione veloce   1.5x ›"). */
@@ -676,7 +679,7 @@ body {
   background: none; border: none; color: var(--text); cursor: pointer;
   display: flex; align-items: center; padding: 4px; border-radius: 50%;
 }
-.player-settings-back:hover { background: rgba(255,255,255,0.12); }
+@media (hover: hover) { .player-settings-back:hover { background: rgba(255,255,255,0.12); } }
 .player-settings-back .material-symbols-outlined { font-size: 20px; }
 .player-speed-current { margin-left: auto; color: var(--accent); font-size: 14px; }
 
@@ -691,7 +694,7 @@ body {
   display: flex; align-items: center; justify-content: center;
   transition: background 0.15s;
 }
-.player-speed-step:hover:not(:disabled) { background: rgba(255,255,255,0.22); }
+@media (hover: hover) { .player-speed-step:hover:not(:disabled) { background: rgba(255,255,255,0.22); } }
 .player-speed-step:disabled { opacity: 0.35; cursor: default; }
 .player-speed-step .material-symbols-outlined { font-size: 18px; }
 /* `touch-action: none` per lo stesso motivo della barra di avanzamento: senza,
@@ -726,7 +729,7 @@ body {
   color: var(--text); font-size: 12px; padding: 7px 0; border-radius: 6px;
   cursor: pointer; transition: background 0.15s;
 }
-.player-speed-preset:hover { background: rgba(255,255,255,0.2); }
+@media (hover: hover) { .player-speed-preset:hover { background: rgba(255,255,255,0.2); } }
 .player-speed-preset.active {
   background: var(--accent); border-color: var(--accent);
   color: #fff; font-weight: 600;
@@ -911,7 +914,7 @@ video.subtitle-size-large::cue { font-size: 3.4vw; }
   border-radius: 4px; padding: 6px 12px; font-size: 14px; font-weight: 500; cursor: pointer;
 }
 .sponsor-salta .sponsor-btn { background: rgba(0, 0, 0, 0.8); }
-.sponsor-btn:hover { background: rgba(80, 80, 80, 0.9); }
+@media (hover: hover) { .sponsor-btn:hover { background: rgba(80, 80, 80, 0.9); } }
 .sponsor-btn .material-symbols-outlined { font-size: 20px; }
 
 /* ── MINI-PLAYER (widget) ───────────────────────────────────────────────
