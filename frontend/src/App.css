@@ -904,11 +904,23 @@ video.subtitle-size-large::cue { font-size: 3.4vw; }
    strato dei tocchi (10) così il dito lo raggiunge, sotto barra (20) e menu
    impostazioni (21). Resta visibile anche coi comandi nascosti: è il solo
    modo di annullare un salto a video in corso. */
+/* Solo il bottone prende i tocchi: il riquadro (e il testo "Sponsor
+   saltato") lascia passare tutto al video sotto, doppio tocco compreso. */
 .sponsor-overlay {
   position: absolute; right: 12px; bottom: 68px; z-index: 19;
   display: flex; align-items: center; gap: 10px;
   color: #fff; font-size: 14px; border-radius: 6px;
   animation: toastIn 0.2s ease;
+  pointer-events: none;
+}
+.sponsor-overlay .sponsor-btn { pointer-events: auto; }
+/* Sul telefono il player è basso (~220 px): a 68 px dal fondo l'avviso
+   cadeva a metà altezza, proprio dove si fa il doppio tocco per andare
+   avanti, e il tocco finiva su "Annulla" (riportando il video DENTRO lo
+   sponsor). In alto a destra resta raggiungibile e fuori da quella fascia.
+   Vedi e2e/riproduzione-sponsor.spec.js. */
+@media (hover: none) and (pointer: coarse) {
+  .sponsor-overlay { top: 10px; bottom: auto; }
 }
 .sponsor-avviso { background: rgba(0, 0, 0, 0.8); padding: 6px 6px 6px 14px; }
 .sponsor-btn {

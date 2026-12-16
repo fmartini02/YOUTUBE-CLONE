@@ -15,6 +15,11 @@ cd frontend && npm run build              # genera frontend/dist, servito da Fas
 
 make up | make down | make logs           # Docker (docker/, dati in ./data)
 ./scripts/build_apk.sh [--install]        # APK Android
+
+python3 -m venv .venv && .venv/bin/pip install -r server/requirements-dev.txt   # una volta
+.venv/bin/python -m pytest                # test del server su /api/mux (~2 min)
+cd frontend && npm run test:e2e           # test della riproduzione nel browser (~15 min, usa dist/)
+cd frontend && VIDEO=av1 npm run test:e2e -- -g "doppi tocchi"   # un codec, uno scenario
 ```
 
 ## Struttura
@@ -52,6 +57,25 @@ make up | make down | make logs           # Docker (docker/, dati in ./data)
   o `frontend/src/components/VideoPlayer/`, leggi i loro docstring: spiegano
   sincronia audio/video, seek e MSE.
 - `frontend/capacitor.config.json` deve mantenere `androidScheme: "http"`.
+
+## Test della riproduzione
+
+Tutti offline: al posto di YouTube video finti generati con ffmpeg (lampo
+bianco + bip agli stessi istanti, H.264/AV1/VP9), vedi `server/tests/media_sintetici.py`.
+
+- `server/tests/` (pytest): l'uscita di `/api/mux` ha lampi e bip negli istanti
+  giusti, senza buchi, fino alla fine, dall'inizio e dopo i salti.
+- `frontend/e2e/` (Playwright, Chromium da telefono): il player vero contro
+  `server/tests/server_finto.py`. `sonda-pagina.js` registra ogni fotogramma
+  mostrato e ogni bip uscito; ogni scenario esegue gesti (frecce, barra, doppi
+  tocchi, velocità, tieni premuto, SponsorBlock, qualità, pausa, raffiche) e
+  per ogni passo controlla ripartenza, blocchi, velocità e sincronia A/V.
+  Stampa una tabella per scenario.
+- Un bug trovato e non ancora corretto si segna (`xfail` strict in pytest,
+  `test.fail` in Playwright) con il motivo: quando viene corretto il test
+  diventa rosso e il segno va tolto.
+- Una regressione nuova del player si chiude prima con un passo che la
+  riproduce, poi con la correzione.
 
 ## yt-dlp: cosa fornisce
 
@@ -95,8 +119,8 @@ YouTube Data API. **Ancora non usati**: `heatmap`, stato delle dirette,
 - Conventional Commits in italiano, es. `fix(player): ...`. Il corpo spiega il perché.
 - `git add` file per file, mai `git add -A` o `git add .`.
 - Mai committare `data/`, `.env`, `.claude/settings.local.json`.
-- Test automatici: al momento non ce ne sono, verranno riprogettati da zero
-  (a partire dalla riproduzione video). Prima di dire che un lavoro è finito,
-  almeno `npm run build` deve andare a buon fine e la funzione va provata nell'app.
+- Prima di dire che un lavoro è finito: `npm run build` va a buon fine, la
+  funzione è provata nell'app, e se si è toccato il player i test di
+  riproduzione (sezione sopra) sono verdi.
 - Push, rebase, amend, cancellazione di branch e scarto di modifiche solo su
   richiesta esplicita (vedi `.claude/settings.json`).

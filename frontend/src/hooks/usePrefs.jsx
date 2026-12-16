@@ -49,6 +49,13 @@ function applyThemeAttribute(theme) {
   const root = document.documentElement;
   if (theme === "auto") root.removeAttribute("data-theme");
   else root.setAttribute("data-theme", theme === "light" ? "light" : "dark");
+  // Colore della barra di sistema nella PWA installata (i due <meta
+  // name="theme-color"> di index.html, uno per prefers-color-scheme): con un
+  // tema scelto a mano entrambi prendono il suo --bg, con "auto" ognuno il suo.
+  document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+    const scuro = theme === "auto" ? meta.media.includes("dark") : theme !== "light";
+    meta.content = scuro ? "#0f0f0f" : "#ffffff";
+  });
 }
 
 export function PrefsProvider({ children }) {
