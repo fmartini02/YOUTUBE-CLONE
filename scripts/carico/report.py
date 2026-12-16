@@ -10,7 +10,7 @@ RAM_MINIMA_MB = 50
 # (nome, larghezza, decimali: None per interi e testo)
 _COLONNE = [("utenti", 6, None), ("avvio p50", 9, 2), ("avvio p95", 9, 2), ("watch p95", 9, 2),
             ("stallo %", 8, 1), ("stalli", 6, None), ("salti", 5, None), ("errori", 6, None),
-            ("Mbit/s", 6, 1), ("CPU srv %", 9, 0), ("CPU tot %", 9, 0), ("RAM srv", 7, 0),
+            ("Mbit/s", 6, 1), ("CPU srv %", 9, 0), ("CPU py %", 8, 0), ("CPU tot %", 9, 0), ("RAM srv", 7, 0),
             ("RAM lib", 7, 0), ("swap", 5, 0), ("°C", 4, 0), ("esito", 5, None)]
 
 
@@ -35,7 +35,8 @@ def riassumi(n: int, stat: dict, campioni: list, durata: float, cfg) -> dict:
             "°C": max((c["temperatura"] or 0) for c in campioni)}
     con_server = [c for c in campioni if "ram_server" in c]
     riga["RAM srv"] = max((c["ram_server"] for c in con_server), default=float("nan"))
-    riga["CPU srv %"] = (100 * (con_server[-1]["cpu_server"] - con_server[0]["cpu_server"]) / durata
+    for colonna, chiave in (("CPU srv %", "cpu_server"), ("CPU py %", "cpu_python")):
+        riga[colonna] = (100 * (con_server[-1][chiave] - con_server[0][chiave]) / durata
                          if len(con_server) > 1 else float("nan"))
     ok = (riga["errori"] == 0 and riga["avvio p95"] <= cfg.max_avvio and riga["stallo %"] <= cfg.max_stallo
           and riga["RAM lib"] >= RAM_MINIMA_MB and stat["avvii"])
@@ -60,15 +61,20 @@ def stampa_riga(riga: dict) -> None:
 
 def verdetto(righe: list, stat_ultimo: dict) -> None:
     """Stampa quanti utenti il server regge e, se c'è, l'ultimo errore visto."""
-    ok = [r["utenti"] for r in righe if r["esito"] == "OK"]
+    # Regge fino all'ultimo OK PRIMA del primo KO: un OK dopo un KO non conta
+    # come limite, ma un KO isolato (es. un timeout di YouTube) va segnalato.
+    primo_ko = next((i for i, r in enumerate(righe) if r["esito"] == "KO"), len(righe))
     print()
-    if ok:
-        print(f"Regge {max(ok)} utenti contemporanei con questi parametri "
-              f"(primo KO: {next((r['utenti'] for r in righe if r['esito'] == 'KO'), 'nessuno')}).")
+    if primo_ko:
+        print(f"Regge {righe[primo_ko - 1]['utenti']} utenti contemporanei con questi parametri.")
     else:
         print("Nessun passo OK: già con il primo numero di utenti il server non regge.")
+    if any(r["esito"] == "OK" for r in righe[primo_ko:]):
+        print(f"Attenzione: KO a {righe[primo_ko]['utenti']} utenti ma passi OK dopo: forse un intoppo "
+              "isolato (vedi errori), ripeti la prova.")
     if stat_ultimo.get("ultimo_errore"):
         print(f"Ultimo errore: {stat_ultimo['ultimo_errore']}")
     print("Colonne: avvio = s dalla richiesta a 1 s di video pronto; watch = s di /api/watch;\n"
-          "  CPU srv % = server+ffmpeg in % di UN core; CPU tot % = tutta la macchina (script compreso);\n"
+          "  CPU srv % = server+ffmpeg in % di UN core; CPU py % = il solo Python (oltre ~90 è saturo, GIL);\n"
+          "  CPU tot % = tutta la macchina (script compreso);\n"
           "  RAM srv = picco RSS server+ffmpeg (MB); RAM lib = minimo MemAvailable (MB); swap = picco (MB).")

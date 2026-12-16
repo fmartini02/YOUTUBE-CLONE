@@ -78,11 +78,13 @@ def _macchina() -> dict:
 
 
 def campiona(radice) -> dict:
-    """Un campione: macchina + (se `radice`) RSS, secondi CPU e numero di ffmpeg del server."""
+    """Un campione: macchina + (se `radice`) RSS, secondi CPU (tutto e solo Python) e numero di ffmpeg."""
     dati = _macchina()
     albero = _albero(radice) if radice else {}
     if albero:
         dati["ram_server"] = sum(s[3] for s in albero.values())
         dati["cpu_server"] = (sum(s[1] for s in albero.values()) + albero[radice][2]) / _TICK
+        # Il solo processo Python (senza figli): per il GIL non va oltre un core.
+        dati["cpu_python"] = albero[radice][1] / _TICK
         dati["ffmpeg"] = sum(1 for s in albero.values() if s[4] == "ffmpeg")
     return dati
