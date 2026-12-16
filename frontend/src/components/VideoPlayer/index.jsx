@@ -16,6 +16,7 @@ import SponsorOverlay, { SponsorBarSegments } from "./SponsorOverlay";
 import { useRipresa, useSalvaProgresso } from "./useWatchResume";
 import { usePrefs } from "../../hooks/usePrefs";
 import { posterVideo } from "./poster";
+import { useMediaSession } from "./useMediaSession";
 
 /**
  * Player con controlli propri, al posto di quelli nativi del browser.
@@ -483,6 +484,7 @@ export default function VideoPlayer({
   }, []);
   // PiP di Android: stato e comandi della finestra (no-op fuori dall'APK).
   usePipBridge(videoRef, playing || rebuffering, actualHeight, riproduci, pausa);
+  useMediaSession(riproduci, pausa);
   // Fin dove si è arrivati, per riprendere da lì e per le barrette sulle
   // miniature (useWatchResume.js). Non prima che la ripresa sia applicata:
   // fino ad allora `position` è 0 e sovrascriverebbe il punto da riprendere.
@@ -782,10 +784,15 @@ export default function VideoPlayer({
       // Nel widget la pagina sotto è un'altra (home, ricerca…): spazio e frecce
       // devono farla scorrere, non comandare il video. Restano k (play/pausa)
       // e m (muto), come nel mini-player di YouTube.
-      if (mini && key !== "k" && key !== "m") return;
+      // I tasti multimediali (cuffie, Bluetooth: nella WebView arrivano come
+      // keydown) valgono anche lì, come in qualsiasi lettore (#29).
+      if (mini && key !== "k" && key !== "m" && !key.startsWith("Media")) return;
       switch (key) {
         case " ":
-        case "k": togglePlay(); break;
+        case "k":
+        case "MediaPlayPause": togglePlay(); break;
+        case "MediaPlay": riproduci(); break;
+        case "MediaPause": pausa(); break;
         case "f": toggleFullscreen(); break;
         case "ArrowLeft": skip(-SKIP_SECONDS); break;
         case "ArrowRight": skip(SKIP_SECONDS); break;
@@ -804,7 +811,7 @@ export default function VideoPlayer({
     }
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [togglePlay, toggleFullscreen, skip, nudgeVolume, toggleMute, toggleSubtitles, onToggleTheater, bumpControls, mini]);
+  }, [togglePlay, riproduci, pausa, toggleFullscreen, skip, nudgeVolume, toggleMute, toggleSubtitles, onToggleTheater, bumpControls, mini]);
 
   // ── Barra di avanzamento ───────────────────────────────────────────────
   function timeFromPointer(e) {
@@ -829,6 +836,12 @@ export default function VideoPlayer({
     const t = timeFromPointer(e);
     setScrub(null);
     seekTo(t);
+  }
+  // Il browser si è preso il gesto (swipe verticale: scorre la pagina, vedi
+  // `touch-action: pan-y` in App.css): lo scrub si annulla, senza salto.
+  function onBarCancel() {
+    setScrub(null);
+    setHover(null);
   }
 
   const shown = scrub != null ? scrub : position;
@@ -967,6 +980,7 @@ export default function VideoPlayer({
           onPointerDown={onBarDown}
           onPointerMove={onBarMove}
           onPointerUp={onBarUp}
+          onPointerCancel={onBarCancel}
           onPointerLeave={() => setHover(null)}
           role="slider"
           aria-label="Avanzamento"

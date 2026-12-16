@@ -17,6 +17,17 @@ function sposta(g, e) {
   applicaPosizione(g.wrap, p);
 }
 
+// Il click che il browser genera dopo il tocco arriva quando la pagina è già
+// espansa, sull'elemento che ora sta sotto il dito: toccando il widget in
+// basso a destra si apriva anche il menu delle impostazioni (#29). Il primo
+// click entro mezzo secondo dall'espansione viene fermato prima di arrivare.
+const FINESTRA_CLICK_MS = 500;
+function inghiottiClick() {
+  const ferma = e => { e.stopPropagation(); e.preventDefault(); };
+  document.addEventListener("click", ferma, { capture: true, once: true });
+  setTimeout(() => document.removeEventListener("click", ferma, { capture: true }), FINESTRA_CLICK_MS);
+}
+
 /**
  * Gesti sul widget: trascinare lo sposta, toccare lo espande. Pausa e X
  * fermano il pointerdown (vedi MiniPlayerOverlay), quindi non avviano né
@@ -38,7 +49,7 @@ export function useMiniDrag(onExpand) {
       const g = gesto.current;
       gesto.current = null;
       if (!g) return;
-      if (!g.moved) onExpand?.();
+      if (!g.moved) { inghiottiClick(); onExpand?.(); }
       else if (g.pos) salvaPosizione(g.pos);
     },
     onPointerCancel() {
