@@ -15,6 +15,7 @@ import { useSponsorBlock } from "./useSponsorBlock";
 import SponsorOverlay, { SponsorBarSegments } from "./SponsorOverlay";
 import { useRipresa, useSalvaProgresso } from "./useWatchResume";
 import { usePrefs } from "../../hooks/usePrefs";
+import { posterVideo } from "./poster";
 
 /**
  * Player con controlli propri, al posto di quelli nativi del browser.
@@ -107,6 +108,9 @@ export default function VideoPlayer({
   // arrivando davvero. Solo per il menu impostazioni, vedi labelForHeight.
   const [actualHeight, setActualHeight] = useState(0);
   const [playing, setPlaying] = useState(false);
+  // Video di cui si è già visto scorrere un fotogramma: decide il poster
+  // (miniatura prima, trasparente dopo, vedi poster.js).
+  const [partitoId, setPartitoId] = useState(null);
   const [buffering, setBuffering] = useState(true);
   const [volume, setVolume] = useState(1);
   const [muted, setMuted] = useState(false);
@@ -855,6 +859,9 @@ export default function VideoPlayer({
         ref={videoRef}
         className={`subtitle-size-${subtitleSize}`}
         playsInline
+        // Sempre impostato: senza, la WebView di Android mostra il suo poster
+        // grigio predefinito durante il caricamento e nel widget (issue #30).
+        poster={posterVideo(videoId, partitoId === videoId)}
         // Dichiarato e non solo impostato a runtime (era condizionale, solo
         // sul ramo "non deve partire da sé"): senza, su un flusso senza
         // Content-Length il browser può smettere di scaricare oltre il primo
@@ -884,7 +891,7 @@ export default function VideoPlayer({
           attesaSaltoRef.current = !!videoRef.current?.seeking;
           setBuffering(true);
         }}
-        onPlaying={() => { setBuffering(false); hasPlayedRef.current = true; }}
+        onPlaying={() => { setBuffering(false); hasPlayedRef.current = true; setPartitoId(videoId); }}
         onCanPlay={() => setBuffering(false)}
         onLoadedMetadata={applyTextTrack}
         onTimeUpdate={() => {

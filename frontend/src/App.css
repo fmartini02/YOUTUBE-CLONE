@@ -51,8 +51,10 @@
      Variabile perché serve anche al widget, che non deve finirci sotto. */
   --sidebar-rail: 72px;
   /* Larghezza del widget (mini-player): metà schermo sul telefono, come
-     nell'app di YouTube, al massimo 400px. */
-  --mini-w: min(400px, 50vw);
+     nell'app di YouTube, al massimo 400px. Il terzo tetto (64vh: altezza al
+     36% dello schermo, in 16:9) vale solo col telefono in orizzontale, dove
+     400px erano metà schermo e coprivano risultati e Impostazioni (#30). */
+  --mini-w: min(400px, 50vw, 64vh);
   /* +safe-area-inset-top: con `viewport-fit=cover` (index.html) il viewport CSS
      si estende sotto un eventuale notch/fotocamera a foro — necessario perché
      il player a schermo intero possa coprirlo (vedi .player-wrap:fullscreen più
