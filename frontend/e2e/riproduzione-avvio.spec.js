@@ -39,3 +39,14 @@ test("con l'autoplay spento il video resta fermo", async ({ page, request }) => 
     await request.patch("/api/prefs", { data: { autoplay: true } });
   }
 });
+
+// Issue #40: un video che yt-dlp non sa estrarre (inesistente, privato,
+// rimosso) faceva rispondere /api/mux 500 con l'eccezione Python, e il
+// player restava fermo sul tasto play. Ora il motivo si vede sopra il video.
+test("video non disponibile: il player mostra il motivo", async ({ page }) => {
+  await page.goto("/watch?v=nonEsisteXX");
+  const errore = page.locator(".player-errore");
+  await expect(errore).toBeVisible({ timeout: 15_000 });
+  await expect(errore).toContainText("non disponibile");
+  await expect(page.locator(".player-big-play")).toHaveCount(0);
+});

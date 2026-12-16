@@ -108,6 +108,9 @@ export default function VideoPlayer({
   const [actualHeight, setActualHeight] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [buffering, setBuffering] = useState(true);
+  // Motivo per cui il server ha rifiutato il flusso (es. "Video non
+  // disponibile"): mostrato sopra il video al posto del tasto play.
+  const [erroreFlusso, setErroreFlusso] = useState("");
   const [volume, setVolume] = useState(1);
   const [muted, setMuted] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
@@ -270,6 +273,7 @@ export default function VideoPlayer({
     caricatoRef.current = videoId;
 
     setBuffering(true);
+    setErroreFlusso("");
     setPosition(stream.start);
     setBufferedStart(stream.start);
     setBufferedEnd(stream.start);
@@ -307,6 +311,7 @@ export default function VideoPlayer({
       // mano, così resta il grande tasto play al posto dello spinner — un
       // tocco dell'utente è un gesto genuino e ha più probabilità di riuscire.
       onAutoplayFailed: () => setBuffering(false),
+      onErroreFlusso: msg => { setErroreFlusso(msg); setBuffering(false); },
     }).finally(() => { if (volo.riaperture === mia) volo.attivo = false; });
     if (!deveAndare) setBuffering(false);
     // `sorgente` e non `quality`/`fitScreen`: è l'unica parte della qualità
@@ -928,7 +933,7 @@ export default function VideoPlayer({
         />
       )}
 
-      <PlayerOverlays buffering={buffering} rebuffering={rebuffering} seekFlash={seekFlash} holding={holding} playing={playing} togglePlay={togglePlay} />
+      <PlayerOverlays errore={erroreFlusso} buffering={buffering} rebuffering={rebuffering} seekFlash={seekFlash} holding={holding} playing={playing} togglePlay={togglePlay} />
 
       <SponsorOverlay
         avviso={sponsor.avviso} onAnnulla={sponsor.annulla} onChiudi={sponsor.chiudiAvviso}

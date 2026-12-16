@@ -42,6 +42,9 @@ _MUX_FMT_CACHE_TTL = 1800
 # anche il punto del salto, non solo il video.
 _keyframe_cache: dict = {}
 
+# Il `detail` dei 404: il player lo mostra così com'è all'utente.
+_NON_DISPONIBILE = "Video non disponibile: inesistente, privato o rimosso"
+
 
 def _mux_formats(video_id: str, quality: str, compat: bool, hq: bool = False, codec: str = ""):
     """
@@ -63,6 +66,10 @@ def _mux_formats(video_id: str, quality: str, compat: bool, hq: bool = False, co
     opts = {**ydl_opts_base(), "extract_flat": False, "format": selector}
     with crea_ydl(opts) as ydl:
         info = ydl.extract_info(f"https://www.youtube.com/watch?v={video_id}", download=False)
+    # Con `ignoreerrors` un video inesistente, privato o rimosso dà `None`
+    # invece di sollevare: chi chiama risponde 404 (issue #40).
+    if not info:
+        return None
 
     requested = info.get("requested_formats")
     if requested and len(requested) >= 2:
@@ -334,7 +341,7 @@ async def mux_stream(video_id: str, p: Annotated[MuxQuery, Query()]):
     except Exception as ex:
         raise HTTPException(500, str(ex))
     if not urls:
-        raise HTTPException(404, "Nessun formato disponibile")
+        raise HTTPException(404, _NON_DISPONIBILE)
 
     video_url, audio_url, container, vcodec, acodec = urls
     start = max(0.0, p.start)
@@ -390,7 +397,7 @@ async def download_video(video_id: str, quality: str = "best"):
     except Exception as ex:
         raise HTTPException(500, str(ex))
     if not urls:
-        raise HTTPException(404, "Nessun formato disponibile")
+        raise HTTPException(404, _NON_DISPONIBILE)
 
     video_url, audio_url, _cont, _vcodec, _acodec = urls
     # Proxy a blocchi senza ritmo: un file da scaricare lo si vuole tutto e

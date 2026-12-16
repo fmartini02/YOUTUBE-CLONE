@@ -14,10 +14,22 @@ function SeekFlash({ seekFlash }) {
   );
 }
 
+// Flusso rifiutato dal server (video inesistente, privato, limite di
+// YouTube): il motivo al posto del tasto play, che non servirebbe a nulla.
+function ErroreFlusso({ errore }) {
+  return (
+    <div className="player-errore" role="alert">
+      <span className="material-symbols-outlined">error</span>
+      <span>{errore}</span>
+    </div>
+  );
+}
+
 // I riscontri visivi sopra il video: spinner di caricamento, doppio tocco per
 // saltare, "tieni premuto" per il 2x, e il grande tasto play quando è in
 // pausa. Nessuno tocca stato del player, solo props.
-export default function PlayerOverlays({ buffering, rebuffering, seekFlash, holding, playing, togglePlay }) {
+export default function PlayerOverlays({ errore, buffering, rebuffering, seekFlash, holding, playing, togglePlay }) {
+  if (errore) return <ErroreFlusso errore={errore} />;
   return (
     <>
       {(buffering || rebuffering) && <div className="player-spinner" />}

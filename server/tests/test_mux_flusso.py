@@ -55,7 +55,10 @@ def test_header_per_mse(variante, scarica):
     assert header["x-mux-codecs"].split(",") == [CODEC_ATTESI[variante].split(",")[0], "mp4a.40.2"]
 
 
-@pytest.mark.xfail(strict=True, reason="BUG noto: un video che yt-dlp non trova (None) "
-                   "fa sollevare _mux_formats e risponde 500 invece di 404")
-def test_video_inesistente(client):
-    assert client.get("/api/mux/nonesiste", params={"tempi": "sorgente"}).status_code == 404
+@pytest.mark.parametrize("percorso", ["/api/mux/nonesiste", "/api/download/nonesiste"])
+def test_video_inesistente(client, percorso):
+    """Issue #40: yt-dlp dà `None` (inesistente, privato, rimosso) → 404 con
+    una frase per l'utente, non 500 con l'eccezione Python nel `detail`."""
+    r = client.get(percorso, params={"tempi": "sorgente"})
+    assert r.status_code == 404
+    assert "non disponibile" in r.json()["detail"]
