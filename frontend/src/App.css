@@ -416,7 +416,10 @@ body {
 }
 
 /* ── VIDEO PAGE ────────────────────────────────── */
-.video-page { max-width: 1760px; margin: 0 auto; margin-top: 16px; }
+/* `--player-sopra` è lo spazio fra l'header e il player: il margine qui sotto
+   più il padding di .main-content (24px, 12px sul telefono: vedi RESPONSIVE).
+   Serve all'altezza massima del <video>, più giù. */
+.video-page { max-width: 1760px; margin: 0 auto; margin-top: 16px; --player-sopra: 40px; }
 .video-page-layout { display: flex; gap: 24px; }
 
 /* Colonna di sinistra: player+informazioni sopra, commenti sotto. Esiste per
@@ -437,7 +440,10 @@ body {
 }
 /* Il titolo "Video correlati" sta su una riga sua, non dentro una colonna. */
 .video-page-layout.theater .related-sidebar > h3 { grid-column: 1 / -1; }
-.video-page-layout.theater .player-wrap video { max-height: 78vh; }
+.video-page-layout.theater .player-wrap video {
+  max-height: min(78vh, var(--player-max-h));
+  max-height: min(78dvh, var(--player-max-h-dvh));
+}
 
 .player-wrap {
   width: 100%; background: #000;
@@ -445,8 +451,22 @@ body {
   position: relative;
 }
 
+/* Il player non deve mai finire più in basso del bordo dello schermo: la barra
+   dei comandi è sovrapposta al fondo del video, e se il video sfora se la
+   porta via. Con il solo `88vh` succedeva col telefono in orizzontale: 387px
+   di altezza, 56 di header e 28 di margine sopra il player, 341 di video
+   (88vh) = 425px, e la riga dei bottoni restava 38px sotto il bordo.
+   Il tetto è quindi l'altezza visibile meno quel che sta sopra il player;
+   `dvh` (dove c'è) segue anche la barra degli indirizzi dei browser da
+   telefono, che `vh` ignora. Nell'APK `vh` vale già l'altezza della WebView. */
+.video-page {
+  --player-max-h: calc(100vh - var(--header-height) - var(--banner-height) - var(--player-sopra));
+  --player-max-h-dvh: calc(100dvh - var(--header-height) - var(--banner-height) - var(--player-sopra));
+}
 .player-wrap video {
-  width: 100%; display: block; aspect-ratio: 16/9; max-height: 88vh;
+  width: 100%; display: block; aspect-ratio: 16/9;
+  max-height: min(88vh, var(--player-max-h));
+  max-height: min(88dvh, var(--player-max-h-dvh));
 }
 
 /* A schermo intero il contenitore (non solo il <video>) diventa il target:
@@ -1315,6 +1335,7 @@ html[data-pip] .player-wrap > :not(video):not(.player-spinner) { display: none !
    cambia anche il comportamento, non solo l'aspetto. */
 @media (max-width: 900px) {
   .main-content { margin-left: 0 !important; padding: 12px; }
+  .video-page { --player-sopra: 28px; }
   /* Qui la barra laterale è un pannello sopra la pagina, non una colonna:
      il widget può arrivare fino al bordo. `[data-sidebar]` per pareggiare la
      specificità della regola desktop, che questa segue nel file. */
