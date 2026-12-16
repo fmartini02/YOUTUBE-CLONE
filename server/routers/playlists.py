@@ -1,9 +1,9 @@
-"""playlists.py — una playlist a pagine, e la scheda Playlist di un canale."""
+"""playlists.py — una playlist a pagine, e le schede Playlist e Dirette di un canale."""
 import re
 
 from fastapi import APIRouter, HTTPException
 
-from auth import channel_playlists, feed_playlist, watch_later
+from auth import channel_playlists, feed_channel, feed_playlist, watch_later
 from auth.state import state
 from ytdlp.helpers import ydl_opts_base
 
@@ -37,3 +37,14 @@ async def channel_playlists_endpoint(channel_id: str):
     if not _ID_VALIDO.match(channel_id):
         raise HTTPException(400, "Id di canale non valido")
     return await channel_playlists.get_channel_playlists(channel_id, ydl_opts_base)
+
+
+@router.get("/api/channel/{channel_id}/streams")
+async def channel_streams(channel_id: str, limit: int = 30, offset: int = 0):
+    """
+    Scheda "Dirette" di un canale, a pagine, con la stessa intestazione di
+    /videos. Sta qui e non accanto a /videos perché feeds.py è già a 5 funzioni.
+    """
+    if not _ID_VALIDO.match(channel_id):
+        raise HTTPException(400, "Id canale non valido")
+    return await feed_channel.get_channel_streams(state, channel_id, offset, limit, ydl_opts_base)

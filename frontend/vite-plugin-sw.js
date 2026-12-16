@@ -28,10 +28,14 @@ function filePubblici(cartella, base = cartella) {
   });
 }
 
-// I file del bundle (index.html, assets/*) col contenuto, come sopra.
+// I file del bundle (index.html, assets/*) col contenuto, come sopra. Non i
+// chunk caricati con import() e basta (hls.js, ~600 KB, solo per le dirette):
+// nella cache li scaricherebbero tutti a ogni aggiornamento, anche chi non
+// apre mai una diretta. Arrivano dalla rete quando servono.
 function fileDelBundle(bundle) {
-  return Object.values(bundle).map((voce) =>
-    ["/" + voce.fileName, voce.type === "chunk" ? voce.code : voce.source]);
+  return Object.values(bundle)
+    .filter((voce) => !(voce.type === "chunk" && voce.isDynamicEntry && !voce.isEntry))
+    .map((voce) => ["/" + voce.fileName, voce.type === "chunk" ? voce.code : voce.source]);
 }
 
 function creaServiceWorker(elenco, modello) {

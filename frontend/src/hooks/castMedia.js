@@ -15,7 +15,14 @@ export function buildMediaInfo(media) {
   // Di norma H.264 in MP4; il 4K per il Cast esce in VP9 dentro un WebM
   // (Google Cast non regge il VP9 in MP4) — vedi api.castUrl / useCastMedia.
   const info = new cc.media.MediaInfo(media.streamUrl, media.contentType || "video/mp4");
-  info.streamType = cc.media.StreamType.BUFFERED;
+  info.streamType = media.live ? cc.media.StreamType.LIVE : cc.media.StreamType.BUFFERED;
+  // Diretta (HLS da /api/live): il receiver deve sapere il formato dei
+  // segmenti. Video sempre MPEG-TS; l'audio dentro gli stessi TS, oppure in
+  // segmenti AAC propri quando YouTube dà video e audio separati.
+  if (media.live) {
+    info.hlsSegmentFormat = media.audioSeparato ? cc.media.HlsSegmentFormat.AAC : cc.media.HlsSegmentFormat.TS;
+    info.hlsVideoSegmentFormat = cc.media.HlsVideoSegmentFormat.MPEG2_TS;
+  }
   info.metadata = new cc.media.GenericMediaMetadata();
   info.metadata.title = media.title || "";
   info.metadata.subtitle = media.channel || "";

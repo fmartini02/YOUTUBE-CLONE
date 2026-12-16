@@ -4,7 +4,7 @@ import { SKIP_SECONDS } from "./playerConstants";
 import { isCapacitor } from "../../api/device";
 import CastButton from "../CastButton";
 
-function VolumeControl({ muted, volume, toggleMute, changeVolume }) {
+export function VolumeControl({ muted, volume, toggleMute, changeVolume }) {
   return (
     <div className="player-volume">
       <button className="player-btn" onClick={toggleMute} title={muted ? "Riattiva audio (m)" : "Disattiva audio (m)"}>
@@ -43,7 +43,7 @@ function SettingsButton({ settingsOpen, onOpenSettings, speed }) {
 // da mostrare. Resta su web/desktop, dove quel layout affiancato esiste
 // davvero. `isCapacitor()` è una scelta a runtime, non a build: nello stesso
 // bundle servito sia al sito sia impacchettato nell'APK.
-function TheaterButton({ theater, onToggleTheater }) {
+export function TheaterButton({ theater, onToggleTheater }) {
   if (isCapacitor()) return null;
   return (
     <button className="player-btn player-theater-btn" onClick={() => onToggleTheater?.()} title={theater ? "Modalità predefinita (t)" : "Modalità cinema (t)"}>

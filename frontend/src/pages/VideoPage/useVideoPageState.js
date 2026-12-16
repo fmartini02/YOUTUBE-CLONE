@@ -15,14 +15,20 @@ import { useTheaterMode } from "./useTheaterMode";
 // quando la TV richiede davvero lo stream. A 1440p/4K il server passa al
 // VP9 in WebM (l'unico 4K che un Chromecast decodifica), quindi cambia
 // anche il contentType annunciato al receiver.
+//
+// Una diretta invece va al Chromecast come HLS (/api/live, letto
+// nativamente dal receiver): `live` fa annunciare uno stream LIVE, e
+// `audioSeparato` dice in che forma arrivano i segmenti (vedi buildMediaInfo).
 function useCastMedia(videoId, quality, info) {
   const webm = quality === "2160" || quality === "1440";
+  const live = info?.live_status === "is_live";
   return useMemo(() => ({
-    streamUrl: api.castUrl(videoId, quality),
-    contentType: webm ? "video/webm" : "video/mp4",
+    streamUrl: live ? api.castLiveUrl(videoId) : api.castUrl(videoId, quality),
+    contentType: live ? "application/x-mpegURL" : webm ? "video/webm" : "video/mp4",
     title: info?.title || "Video", channel: info?.channel || "",
     thumbnail: info?.thumbnail, duration: info?.duration, videoId,
-  }), [videoId, quality, info, webm]);
+    live, audioSeparato: !!info?.live_audio_separato,
+  }), [videoId, quality, info, webm, live]);
 }
 
 // Salto chiesto da fuori dal player: un capitolo o una riga della trascrizione

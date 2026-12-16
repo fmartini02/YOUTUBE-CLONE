@@ -8,6 +8,9 @@ export const feedsEndpoints = {
   // l'intestazione della pagina canale arriva dalla stessa estrazione.
   channelVideos: (id, limit = 30, offset = 0) =>
     apiFetch(`/api/channel/${id}/videos?limit=${limit}&offset=${offset}`),
+  // Scheda "Dirette" (/streams): in corso, programmate e concluse, a pagine.
+  channelStreams: (id, limit = 30, offset = 0) =>
+    apiFetch(`/api/channel/${id}/streams?limit=${limit}&offset=${offset}`),
   subsFeed: (limit = 30, offset = 0) => apiFetch(`/api/feed/subscriptions?limit=${limit}&offset=${offset}`),
   // Riga delle "bollicine" in cima alla home: i canali a cui si è iscritti,
   // ordinati per data dell'ultimo video, con `nuovo` per quelli che hanno

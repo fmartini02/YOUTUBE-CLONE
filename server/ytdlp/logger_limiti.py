@@ -34,3 +34,17 @@ class LoggerLimiti:
         reason = registra(msg)
         if reason:
             raise LimiteYouTube(reason, msg)
+
+
+class LoggerLimitiAvvisi(LoggerLimiti):
+    """
+    Per le estrazioni con `ignore_no_formats_error` (/api/watch, vedi
+    `_estrai_video(senza_formati=True)`): lì yt-dlp declassa ad AVVISO il
+    motivo per cui un video non ha formati, che è anche il punto da cui passano
+    la verifica anti-bot e "try again later". Senza questo un blocco di
+    YouTube diventerebbe una pagina video senza riproduzione invece di un
+    429/503 spiegato.
+    """
+
+    def warning(self, msg):
+        self.error(msg)

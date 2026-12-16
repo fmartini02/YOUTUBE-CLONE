@@ -1560,3 +1560,46 @@ html[data-pip] .player-wrap > :not(video):not(.player-spinner) { display: none !
    una riga intera sopra di loro. */
 .video-page-layout.theater .related-sidebar > .playlist-panel { grid-column: 1 / -1; }
 .playlist-panel-index .material-symbols-outlined { font-size: 18px; vertical-align: middle; }
+
+/* ── DIRETTE ─────────────────────────────────────────────────────────────
+   Badge LIVE sulle miniature (components/LiveBadge.jsx), player delle
+   dirette (components/VideoPlayer/live/) e schermata delle dirette
+   programmate (pages/VideoPage/LiveScreens.jsx). */
+.duration.live, .search-duration.live, .related-duration.live {
+  background: #cc0000; font-weight: 700; letter-spacing: 0.04em;
+}
+
+.player-live-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-left: 8px; padding: 3px 8px; border: none; border-radius: 4px;
+  background: transparent; color: #fff;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums; cursor: default;
+}
+.player-live-dot { width: 8px; height: 8px; border-radius: 50%; background: #ff0000; }
+/* Indietro rispetto alla diretta: grigio, e diventa il tasto per tornarci. */
+.player-live-badge.indietro { cursor: pointer; background: rgba(255,255,255,0.12); }
+.player-live-badge.indietro .player-live-dot { background: #aaa; }
+.player-live-badge.indietro:hover { background: rgba(255,255,255,0.22); }
+
+.player-live-fine {
+  position: absolute; inset: 0; z-index: 15;
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px; text-align: center; color: #fff; font-size: 15px;
+  background: rgba(0,0,0,0.7);
+}
+
+.player-upcoming { aspect-ratio: 16/9; display: flex; align-items: center; justify-content: center; }
+.player-upcoming img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.3;
+}
+.player-upcoming-testo {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 16px; text-align: center; color: #fff; font-size: 15px;
+}
+.player-upcoming-testo .material-symbols-outlined { font-size: 44px; }
+.player-upcoming-titolo { font-size: 20px; font-weight: 700; }
+/* Sul telefono la barra è stretta: badge e spettatori su una riga sola, e
+   gli spettatori si accorciano per primi. */
+.player-live .player-live-badge { white-space: nowrap; flex-shrink: 0; }
+.player-live .player-time { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
