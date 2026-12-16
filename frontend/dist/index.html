@@ -12,7 +12,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>YTProxy — YouTube senza pubblicità</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>▶</text></svg>" />
-    <script type="module" crossorigin src="/assets/index-DdIOBtkG.js"></script>
+    <!-- PWA: con il manifest il browser propone "Installa app" / "Aggiungi a
+         schermata Home" e la apre a schermo intero, senza barra degli
+         indirizzi. Il service worker (cache della sola interfaccia) lo
+         registra src/pwa/ e lo genera vite-plugin-sw.js: vedi lì. -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <!-- Colore della barra di sistema: lo stesso --bg del tema (App.css). -->
+    <meta name="theme-color" content="#0f0f0f" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <!-- iOS ignora quasi tutto il manifest: icona e schermo intero di
+         "Aggiungi alla schermata Home" in Safari passano da questi tag.
+         black-translucent: la pagina va sotto la barra di stato, e
+         viewport-fit=cover + safe-area-inset (vedi sopra) la tengono libera. -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="YTProxy" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <script type="module" crossorigin src="/assets/index-DtNBn0jD.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-PKUgTXHn.css">
   </head>
   <body>

@@ -6,7 +6,12 @@ Senza questa distinzione il browser tiene index.html per conto suo (nessun
 header di cache = cache "euristica") e continua a caricare il bundle vecchio
 anche dopo un `npm run build`. Gli asset invece hanno l'hash del contenuto
 nel nome (index-BesxxQRe.js), quindi un file con quel nome non cambierà mai.
+
+Lo stesso vale per la PWA: sw.js e manifest.webmanifest non hanno l'hash nel
+nome e restano no-cache, così il browser vede subito un service worker nuovo
+dopo un build (vedi frontend/vite-plugin-sw.js).
 """
+import mimetypes
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException
@@ -14,6 +19,10 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 router = APIRouter()
+
+# Python < 3.13 non conosce .webmanifest (lo servirebbe come
+# application/octet-stream): Chrome accetta lo stesso, ma è il tipo giusto.
+mimetypes.add_type("application/manifest+json", ".webmanifest")
 
 frontend_dist = Path(__file__).parent.parent.parent / "frontend" / "dist"
 
