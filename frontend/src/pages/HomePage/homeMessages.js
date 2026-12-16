@@ -1,5 +1,7 @@
 export const CATEGORIES = ["Tutti", "Musica", "Gaming", "Notizie", "Sport", "Film", "Cucina", "Tecnologia"];
 export const PAGE_SIZE = 24;
+// Cosa mostrare in "Tutti" al primo avvio, quando non ci sono cookie.
+export const RIPIEGO_SENZA_COOKIE = "tendenze";
 
 // La home mostra SOLO le raccomandazioni personali. Quando mancano, il motivo
 // è sempre la sessione YouTube: meglio dire quale dei tre casi è, perché la
