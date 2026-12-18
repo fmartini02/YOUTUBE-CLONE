@@ -1,4 +1,5 @@
-import { formatDuration, formatViews, formatDate, proxyImg } from "../../api";
+import { proxyImg } from "../../api";
+import { DurataOLive, rigaStatistiche } from "../../components/LiveBadge";
 import ChannelLink, { daLinkCanale } from "../../components/ChannelLink";
 import WatchProgressBar from "../../components/WatchProgressBar";
 
@@ -7,7 +8,7 @@ function VideoMeta({ v, navigate }) {
     <div className="search-meta">
       <div className="search-title">{v.title}</div>
       <div className="search-stats">
-        {[formatViews(v.views), v.published ? formatDate(v.published) : ""].filter(Boolean).join(" • ")}
+        {rigaStatistiche(v)}
       </div>
       <div className="search-channel">
         <ChannelLink channelId={v.channel_id} name={v.channel} navigate={navigate} />
@@ -31,7 +32,7 @@ export default function VideoResult({ v, navigate }) {
     >
       <div className="search-thumb">
         <img src={proxyImg(v.thumbnail)} alt={v.title} />
-        {v.duration && <span className="search-duration">{formatDuration(v.duration)}</span>}
+        <DurataOLive video={v} className="search-duration" />
         <WatchProgressBar videoId={v.id} />
       </div>
       <VideoMeta v={v} navigate={navigate} />

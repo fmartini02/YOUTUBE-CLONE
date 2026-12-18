@@ -1,4 +1,5 @@
-import { formatDuration, formatViews, proxyImg } from "../../api";
+import { formatViews, proxyImg } from "../../api";
+import { DurataOLive } from "../../components/LiveBadge";
 import ChannelLink, { daLinkCanale } from "../../components/ChannelLink";
 import WatchProgressBar from "../../components/WatchProgressBar";
 import { queuePayloadFor } from "../../components/CastRemote/castRemoteHelpers";
@@ -22,7 +23,7 @@ function RelatedItem({ v, navigate, onQueue }) {
     >
       <div className="related-thumb">
         <img src={proxyImg(v.thumbnail)} alt={v.title} />
-        {v.duration && <span className="related-duration">{formatDuration(v.duration)}</span>}
+        <DurataOLive video={v} className="related-duration" />
         <WatchProgressBar videoId={v.id} />
       </div>
       <div className="related-meta">

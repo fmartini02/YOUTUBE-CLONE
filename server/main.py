@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from routers import (auth_oauth, channel_bubbles, comment_replies, comments,
-                      cookies, feeds, history, images, playlists, prefs, search,
+                      cookies, feeds, history, images, live, playlists, prefs, search,
                       spa, sponsorblock, status, streaming, subscriptions, videos,
                       watch, watch_later, watch_progress)
 from routers.spa import HashedStaticFiles, frontend_dist
@@ -20,11 +20,13 @@ from core.errori_youtube import gestisci_http, gestisci_limite
 from auth.errors import LimiteYouTube
 from core.startup import on_shutdown, on_startup
 from ytdlp.patch import applica_patch_collaborazioni
+from ytdlp.patch_dirette import applica_patch_dirette
 
 # Va applicata prima di qualsiasi estrazione: recupera l'id del canale nelle
 # card dei video in collaborazione, che altrimenti restano senza logo e non
 # cliccabili.
 applica_patch_collaborazioni()
+applica_patch_dirette()
 
 app = FastAPI(title="YTProxy")
 
@@ -52,7 +54,7 @@ app.add_middleware(
     expose_headers=["X-Mux-Codecs", "X-Mux-Start", "X-Mux-Timeline"],
 )
 
-for _router_module in (search, status, watch, streaming, comments, comment_replies,
+for _router_module in (search, status, watch, streaming, live, comments, comment_replies,
                        auth_oauth, subscriptions, videos, feeds, channel_bubbles, images,
                        playlists, watch_later, cookies, history, watch_progress, prefs,
                        sponsorblock, spa):

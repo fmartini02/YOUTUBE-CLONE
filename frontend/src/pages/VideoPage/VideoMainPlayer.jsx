@@ -1,6 +1,7 @@
 import VideoPlayer from "../../components/VideoPlayer";
 import CastingScreen from "./CastingScreen";
 import CastRemote from "../../components/CastRemote";
+import SchermoDiretta from "./LiveScreens";
 
 // Solo in cast c'è qualcosa di vero da dire ("sta girando su quella TV").
 // Un video normale non è una diretta: mostrare "Streaming diretto" sempre,
@@ -24,6 +25,10 @@ function PlayerControlsBar({ isCasting, cast }) {
 function PlayerOrCasting({ isCasting, cast, info, player }) {
   if (isCasting && cast?.remote) return <CastRemote cast={cast} player={player} info={info} />;
   if (isCasting) return <CastingScreen cast={cast} thumbnail={info?.thumbnail} />;
+  // Dirette in corso e programmate: un altro player (HLS) o l'orario d'inizio.
+  if (info?.live_status === "is_live" || info?.live_status === "is_upcoming") {
+    return <SchermoDiretta info={info} cast={cast} player={player} />;
+  }
   return (
     <VideoPlayer
       videoId={player.videoId} quality={player.quality} onQualityChange={player.cambiaQualita} duration={info?.duration}
