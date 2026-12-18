@@ -39,13 +39,29 @@ KEYFRAME = [0.0, 1.8, 4.6, 6.0, 9.4, 11.2, 14.8, 17.0, 18.6, 22.4, 25.0, 27.2,
 _CARTELLA = Path(__file__).parent / ".media"
 _VERSIONE = "v2"
 
+
+def _idr_forzati() -> list:
+    """
+    Fino a ffmpeg 6.x (quello di Ubuntu 24.04, usato in CI) libsvtav1 rende i
+    fotogrammi di -force_key_frames solo intra-only, non keyframe: senza
+    `-forced-idr 1` restano i soli keyframe del GOP (0 e 40 s) e i salti dei
+    test non atterrano dove devono. Da ffmpeg 7 l'opzione non esiste più (i
+    forzati sono sempre keyframe) e passarla sarebbe un errore.
+    """
+    try:
+        aiuto = subprocess.run(["ffmpeg", "-hide_banner", "-h", "encoder=libsvtav1"],
+                               capture_output=True, text=True, check=False).stdout
+    except FileNotFoundError:
+        return []
+    return ["-forced-idr", "1"] if "-forced-idr" in aiuto else []
+
 # variante: (codec video ffmpeg, estensione video, vcodec per yt-dlp,
 #            codec audio ffmpeg, estensione audio, acodec per yt-dlp)
 # e, a parte, l'anticipo (video, audio) in secondi — vedi ANTICIPO sopra.
 VARIANTI = {
     "h264": (["libx264", "-preset", "veryfast", "-bf", "2", "-profile:v", "high"], "mp4", "avc1.64001e",
              ["aac", "-b:a", "128k"], "m4a", "mp4a.40.2"),
-    "av1": (["libsvtav1", "-preset", "10"], "mp4", "av01.0.04M.08",
+    "av1": (["libsvtav1", "-preset", "10", *_idr_forzati()], "mp4", "av01.0.04M.08",
             ["libopus", "-b:a", "128k"], "webm", "opus"),
     "vp9": (["libvpx-vp9", "-deadline", "realtime", "-cpu-used", "8", "-b:v", "500k"], "webm", "vp9",
             ["libopus", "-b:a", "128k"], "webm", "opus"),
