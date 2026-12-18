@@ -1603,3 +1603,24 @@ html[data-pip] .player-wrap > :not(video):not(.player-spinner) { display: none !
    gli spettatori si accorciano per primi. */
 .player-live .player-live-badge { white-space: nowrap; flex-shrink: 0; }
 .player-live .player-time { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+/* ── MODALITÀ TV ─────────────────────────────────────────────────────────
+   Classe `tv` su <html> (src/tv/): solo sulle Smart TV o se scelta in
+   Impostazioni. Testi e schede più grandi e un fuoco che si veda a 3 metri:
+   col telecomando il fuoco è l'unico "puntatore". :focus e non
+   :focus-visible, che i browser delle TV meno recenti non conoscono. */
+.tv .video-grid { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 48px 28px; }
+.tv .video-title { font-size: 21px; }
+.tv .video-channel, .tv .video-stats { font-size: 16px; }
+.tv .search-title { font-size: 22px; }
+.tv .related-title { font-size: 17px; }
+
+.tv :focus { outline: 4px solid var(--text); outline-offset: 4px; }
+.tv .video-card:focus, .tv .search-card:focus, .tv .related-item:focus,
+.tv .history-row:focus, .tv .playlist-panel-item:focus {
+  position: relative; z-index: 2; border-radius: 14px;
+  transform: scale(1.04); transition: transform 0.15s ease;
+}
+.tv .player-wrap:focus { outline-offset: -4px; }
+.tv .player-btn:focus { outline-offset: 0; border-radius: 50%; background: rgba(255,255,255,0.25); }
+.tv .player-settings-item:focus { outline-offset: -4px; background: rgba(255,255,255,0.15); }

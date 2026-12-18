@@ -10,6 +10,7 @@ import { usePipMode } from "./usePipMode";
 import { useAuthStatusPolling } from "./useAuthStatusPolling";
 import { useAvvisi } from "./BarraAvvisi";
 import AppLayout from "./AppLayout";
+import { useModalitaTv } from "../tv";
 import "../App.css";
 
 // Cast context — l'SDK Chromecast si inizializza una volta sola qui e viene
@@ -46,6 +47,8 @@ function AppInterno() {
   const nav = useAppNavigation(mobileLayout, setSidebarOpen, castRef);
   usePipMode(nav);
   useBackButton(sidebarOpen, setSidebarOpen, nav.depthRef);
+  // Telecomando, schede grandi: solo sulle Smart TV o se scelta (vedi tv/).
+  useModalitaTv();
   const avvisi = useAvvisi(auth);
 
   if (!auth.serverReady) {
