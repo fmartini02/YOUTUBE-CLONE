@@ -31,8 +31,8 @@ jobs:
     name: Norma 5/25/5 e dist/ allineato
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -57,8 +57,8 @@ jobs:
     name: Server e test di /api/mux
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"   # come l'immagine Docker
           cache: pip
@@ -74,13 +74,23 @@ jobs:
           for e in libx264 libsvtav1 libvpx-vp9 libopus; do
             ffmpeg -hide_banner -encoders | grep -q " $e " || { echo "::error::manca l'encoder $e"; exit 1; }
           done
-      - run: python -m pytest
+      # Le righe FAILED/ERROR diventano annotazioni della run: si leggono
+      # nella pagina della PR e dall'API senza i permessi che servono per
+      # scaricare i log completi.
+      - name: pytest
+        run: |
+          set -o pipefail
+          python -m pytest -rfE --tb=short 2>&1 | tee pytest.log || {
+            grep -E "^(FAILED|ERROR) " pytest.log | head -20 | sed 's/^/::error title=pytest::/'
+            grep -E "^E  " pytest.log | head -20 | sed 's/^/::warning title=pytest (dettaglio)::/'
+            exit 1
+          }
 
   docker:
     name: Immagine Docker
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: docker build -f docker/Dockerfile -t ytproxy:ci .
 
   riproduzione:
@@ -90,13 +100,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: .venv del server e ffmpeg
@@ -108,7 +118,7 @@ jobs:
         run: npm ci && npx playwright install --with-deps chromium
       - run: npm run test:e2e
         working-directory: frontend
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: failure()
         with:
           name: tracce-playwright
