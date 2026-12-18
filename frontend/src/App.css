@@ -1441,10 +1441,14 @@ html[data-pip] .player-wrap > :not(video):not(.player-spinner) { display: none !
   .search-description { display: none; }
   /* Una sola colonna, come l'app YouTube sul telefono: a 390px due miniature
      affiancate sono più piccole del testo che le accompagna. */
-  .video-grid { grid-template-columns: 1fr; gap: 16px; }
+  /* minmax(0, 1fr) e non 1fr: una colonna `1fr` si allarga fino al testo
+     più lungo che non può andare a capo, e la pagina sbordava a destra. */
+  .video-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   /* Canale e statistiche sulla stessa riga, separati da un "•", invece di due
      righe distinte: una colonna sola lascia larghezza in abbondanza. */
-  .video-channel, .video-stats { display: inline; font-size: 12px; }
+  /* `white-space: normal`: qui sono in linea, e il `nowrap` della soglia dei
+     900px (pensato per due righe separate) impediva di andare a capo. */
+  .video-channel, .video-stats { display: inline; font-size: 12px; white-space: normal; }
   .video-channel::after { content: " • "; }
   .video-title { font-size: 15px; margin-bottom: 2px; }
   .header-right .icon-btn:not(:last-child) { display: none; }
