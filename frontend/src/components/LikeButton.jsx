@@ -34,7 +34,7 @@ async function toggleRating(videoId, liked, setRating, setBusy, onNotice) {
 
 function ReadOnlyLikes({ likes }) {
   if (!likes) return null;
-  return <span className="action-btn" style={{ cursor: "default" }}>👍 {formatCompact(likes)}</span>;
+  return <span className="action-btn" style={{ cursor: "default" }}><span className="material-symbols-outlined" aria-hidden="true">thumb_up</span> {formatCompact(likes)}</span>;
 }
 
 /**
@@ -64,7 +64,7 @@ export default function LikeButton({ videoId, likes, canRate, onNotice }) {
       disabled={busy}
       title={liked ? "Togli mi piace" : "Mi piace"}
     >
-      👍 {formatCompact(count < 0 ? 0 : count)}
+      <span className="material-symbols-outlined" aria-hidden="true">thumb_up</span> {formatCompact(count < 0 ? 0 : count)}
     </button>
   );
 }

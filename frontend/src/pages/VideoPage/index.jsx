@@ -14,7 +14,7 @@ function downloadVideo(videoId, quality, info, addToast) {
   a.href = url;
   a.download = (info?.title || videoId) + ".mp4";
   a.click();
-  addToast("⬇ Download avviato...");
+  addToast("Download avviato...");
 }
 
 // Entrando nel widget: il pannello descrizione va chiuso (coprirebbe la pagina

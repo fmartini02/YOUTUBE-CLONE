@@ -14,7 +14,7 @@ function ReplyItem({ r, navigate }) {
         <div style={{ fontSize: 13, color: "var(--text)", lineHeight: 1.5, whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
           {r.text}
         </div>
-        {r.likes > 0 && <div style={{ fontSize: 11, color: "var(--text3)", marginTop: 4 }}>👍 {r.likes}</div>}
+        {r.likes > 0 && <div style={{ fontSize: 11, color: "var(--text3)", marginTop: 4 }}><span className="material-symbols-outlined" style={{ fontSize: 13, verticalAlign: "middle" }} aria-hidden="true">thumb_up</span> {r.likes}</div>}
       </div>
     </div>
   );

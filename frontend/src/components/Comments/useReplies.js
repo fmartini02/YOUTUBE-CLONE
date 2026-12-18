@@ -23,7 +23,7 @@ async function submitReplyImpl(videoId, commentId, text, setters) {
     setters.setReplies(prev => [...prev, d.comment]);
     setters.setRepliesOpen(true);
     setters.setReplying(false);
-    setters.onToast("💬 Risposta pubblicata");
+    setters.onToast("Risposta pubblicata");
     return true;
   } catch (e) {
     setters.onToast(errorMessage(e, "Impossibile pubblicare la risposta"));

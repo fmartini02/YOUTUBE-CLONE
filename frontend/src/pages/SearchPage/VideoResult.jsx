@@ -12,9 +12,9 @@ function VideoMeta({ v, navigate }) {
       <div className="search-channel">
         <ChannelLink channelId={v.channel_id} name={v.channel} navigate={navigate} />
       </div>
-      <div className="search-actions" onClick={e => e.stopPropagation()}>
-        <button className="action-btn primary" onClick={() => navigate("video", { videoId: v.id })}>▶ Guarda</button>
-      </div>
+      {/* Niente pulsante «Guarda»: tutta la riga apre il video, e un grosso
+          pulsante rosso su ogni risultato la faceva sembrare non toccabile
+          (issue #39). */}
     </div>
   );
 }

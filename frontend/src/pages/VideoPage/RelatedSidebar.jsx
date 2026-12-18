@@ -50,7 +50,7 @@ export default function RelatedSidebar({ related, navigate, sentinelRef, loading
   const onQueue = canQueue ? async (v) => {
     try {
       await cast.remote.queueAdd(queuePayloadFor(v));
-      addToast?.("➕ In coda sul Chromecast");
+      addToast?.("In coda sul Chromecast");
     } catch {
       addToast?.("Non sono riuscito ad accodare il video");
     }

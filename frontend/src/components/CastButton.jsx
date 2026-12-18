@@ -40,7 +40,7 @@ async function handleCastClick(cast, media, onNotice, busy, setBusy) {
     const streamUrl = media.streamUrl.replace(/^https?:\/\/[^/]+/, base);
 
     const { ok, error } = await cast.startCast({ ...media, streamUrl });
-    if (ok) onNotice?.(`📺 In riproduzione su ${cast.deviceName || "TV"}`);
+    if (ok) onNotice?.(`In riproduzione su ${cast.deviceName || "TV"}`);
     else if (error !== "cancel") onNotice?.(CAST_ERROR_MESSAGE[error] || CAST_ERROR_MESSAGE.load);
   } finally {
     setBusy(false);

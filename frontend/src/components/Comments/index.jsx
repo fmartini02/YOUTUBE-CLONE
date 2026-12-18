@@ -12,7 +12,7 @@ async function submitCommentImpl(videoId, text, list, setPosting, toast) {
     const d = await api.postComment(videoId, text);
     list.setComments(prev => [d.comment, ...prev]);
     list.setCount(n => (n == null ? n : n + 1));
-    toast("💬 Commento pubblicato");
+    toast("Commento pubblicato");
     return true;
   } catch (e) {
     toast(errorMessage(e, "Impossibile pubblicare il commento"));

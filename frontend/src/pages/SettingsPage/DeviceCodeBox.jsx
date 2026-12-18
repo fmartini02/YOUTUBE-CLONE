@@ -26,7 +26,7 @@ export default function DeviceCodeBox({ device, onCopy }) {
         {device.user_code}
       </div>
       <p style={{ fontSize: 13, color: "#ffc800", marginTop: 12 }}>
-        ⏳ In attesa dell'autorizzazione... si collega da solo appena confermi.
+        In attesa dell'autorizzazione... si collega da solo appena confermi.
       </p>
     </div>
   );

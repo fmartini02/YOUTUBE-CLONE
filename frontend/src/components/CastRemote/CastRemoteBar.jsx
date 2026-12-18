@@ -33,9 +33,9 @@ function ProgressBar({ position, duration, onSeek }) {
 export default function CastRemoteBar({ position, duration, playing, onSeek, onSkip, onTogglePlay }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 14px", background: "#0f0f0f" }}>
-      <button style={BTN} onClick={() => onSkip(-10)} aria-label="Indietro 10 secondi">⏪</button>
-      <button style={BTN} onClick={onTogglePlay} aria-label={playing ? "Pausa" : "Riproduci"}>{playing ? "⏸" : "▶"}</button>
-      <button style={BTN} onClick={() => onSkip(10)} aria-label="Avanti 10 secondi">⏩</button>
+      <button style={BTN} onClick={() => onSkip(-10)} aria-label="Indietro 10 secondi"><span className="material-symbols-outlined" aria-hidden="true">replay_10</span></button>
+      <button style={BTN} onClick={onTogglePlay} aria-label={playing ? "Pausa" : "Riproduci"}><span className="material-symbols-outlined" aria-hidden="true">{playing ? "pause" : "play_arrow"}</span></button>
+      <button style={BTN} onClick={() => onSkip(10)} aria-label="Avanti 10 secondi"><span className="material-symbols-outlined" aria-hidden="true">forward_10</span></button>
       <span style={TIME}>{formatTime(position)}</span>
       <ProgressBar position={position} duration={duration} onSeek={onSeek} />
       <span style={TIME}>{formatTime(duration)}</span>

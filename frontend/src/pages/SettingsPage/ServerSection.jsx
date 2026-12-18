@@ -10,7 +10,7 @@ export default function ServerSection() {
         Connesso a <strong style={{ color: "var(--text)" }}>{getServerBase()}</strong>
       </p>
       <button className="action-btn" onClick={() => { clearServerBase(); window.location.reload(); }}>
-        🔄 Cambia indirizzo server
+        <span className="material-symbols-outlined" aria-hidden="true">swap_horiz</span> Cambia indirizzo server
       </button>
     </Section>
   );
