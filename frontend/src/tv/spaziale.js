@@ -40,9 +40,10 @@ const scarto = (a1, a2, b1, b2) => Math.max(0, b1 - a2, a1 - b2);
 
 /**
  * L'elemento più vicino a `da` nella direzione della freccia, o null.
- * ←/→: prima la stessa riga (elementi che si sovrappongono in verticale),
- * anche se lontana: nella barra del player → va al pulsante dopo, e in una
- * griglia alla scheda accanto. ↑/↓: conta soprattutto quanto si scende, con
+ * ←/→: solo sulla stessa riga (elementi che si sovrappongono in verticale),
+ * anche se lontana: nella barra del player → va al pulsante dopo, in una
+ * griglia alla scheda accanto, e al bordo ci si ferma invece di finire
+ * nell'intestazione. ↑/↓: conta soprattutto quanto si scende, con
  * un peso leggero per lo scarto di lato: nelle Impostazioni (etichette a
  * sinistra, comandi a destra) ↓ passa per i comandi uno a uno invece di
  * saltare in fondo alla colonna di sinistra.
@@ -56,17 +57,19 @@ export function prossimo(da, tasto) {
     const avanti = dx ? ((b.left + b.right) - (a.left + a.right)) * dx / 2 : ((b.top + b.bottom) - (a.top + a.bottom)) * dy / 2;
     if (avanti <= 1) continue;
     const lato = dx ? scarto(a.top, a.bottom, b.top, b.bottom) : scarto(a.left, a.right, b.left, b.right);
-    const punteggio = avanti + (dx ? (lato > 0 ? 1e6 + 3 * lato : 0) : (lato > 0 ? 100 + lato / 2 : 0));
+    if (dx && lato > 0) continue;
+    const punteggio = avanti + (lato > 0 ? 100 + lato / 2 : 0);
     if (punteggio < minimo) { minimo = punteggio; migliore = el; }
   }
   return migliore;
 }
 
-// Il primo elemento quando niente ha il fuoco: il player se c'è, se no il
-// primo elemento della pagina (non dell'intestazione).
+// Il primo elemento quando niente ha il fuoco: il player se c'è, se no la
+// prima scheda, se no l'elemento più in alto della pagina (non dell'intestazione).
 export function primo() {
   const tutti = candidati(null);
   const pagina = tutti.filter((el) => el.closest(".main-content"))
     .sort((x, y) => x.getBoundingClientRect().top - y.getBoundingClientRect().top);
-  return tutti.find((el) => el.matches(".main-content .player-wrap")) || pagina[0] || tutti[0] || null;
+  return tutti.find((el) => el.matches(".main-content .player-wrap")) || pagina.find((el) => el.matches(SCHEDE))
+    || pagina[0] || tutti[0] || null;
 }
