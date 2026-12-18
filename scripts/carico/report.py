@@ -92,7 +92,7 @@ def riassumi(n: int, stat: dict, campioni: list, durata: float, cfg) -> dict:
             "cpu tot": 100 * (ultimo["tick_occupati"] - primo["tick_occupati"])
             / max(1, ultimo["tick_totali"] - primo["tick_totali"]),
             "swap": max(c["swap"] for c in campioni), "temp": max((c["temperatura"] or 0) for c in campioni) or None,
-            "dettaglio err": stat["motivi_err"], "dettaglio api": stat["err_api"]}
+            "dettaglio err": stat["motivi_err"], "dettaglio api": stat["err_api"], "limiti": stat["limiti"]}
     for nome, valori in (("apertura", stat["aperture_t"]), ("salto", stat["salti_t"])):
         riga[f"{nome} p50"], riga[f"{nome} p95"] = _percentile(valori, 0.5), _percentile(valori, 0.95)
     riga.update({k: _percentile(stat["api"].get(k, []), 0.95) for k in ("watch", "commenti", "correlati", "img")})

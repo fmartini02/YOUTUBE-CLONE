@@ -4,7 +4,9 @@ utente.py — un utente virtuale che usa l'app come una persona.
 Ciclo: sceglie un video (pausa di `--scelta` s in media, il tempo di
 scorrere la home), apre la pagina — flusso e chiamate della pagina insieme
 (`pagina.py`) — e lo guarda seguendo il piano di `visione.py`: doppi tocchi,
-salti con la barra, pause, finché passa ad altro o il video finisce.
+salti con la barra, pause, finché passa ad altro o il video finisce. Con
+YouTube vero i video nuovi aspettano il loro turno (`cadenza.py`): così la
+prova non fa scattare il blocco anti-bot dell'IP.
 
 Il flusso è /api/mux con il `tempi=sorgente` del player MSE (senza, con
 `--senza-mse`: il ramo dei dispositivi senza MSE, che a ogni salto ricodifica
@@ -69,6 +71,7 @@ async def _sessione(client, cfg, stat: dict, visione: Visione, limite: float) ->
     url = f"/api/mux/{visione.video}?{cfg.parametri_mux}&start={visione.base:.3f}"
     stat["aperture"] += 1
     async with client.stream("GET", url) as risposta:
+        cfg.cadenza.segnala(risposta, stat)
         if risposta.status_code != 200:
             raise RuntimeError(f"/api/mux HTTP {risposta.status_code}")
         async for pezzo in risposta.aiter_bytes():
@@ -102,9 +105,15 @@ async def _guarda(client, cfg, stat: dict, video: str, limite: float) -> None:
 
 
 async def utente(client, cfg, stat: dict, limite: float, indice: int) -> None:
-    """Guarda i video di `cfg.video` a turno (partendo da `indice`) fino a `limite`."""
+    """
+    Guarda i video di `cfg.video` a turno (partendo da `indice`) fino a
+    `limite`. Ogni video nuovo aspetta il suo turno (`cadenza.py`): se cade
+    dopo la fine del passo, l'utente si ferma lì.
+    """
     await asyncio.sleep(random.uniform(0, 3))
     while time.monotonic() < limite:
+        if not await cfg.cadenza.turno(limite):
+            break
         video = cfg.video[indice % len(cfg.video)]
         indice += 1
         try:

@@ -13,8 +13,14 @@ def _conteggi(motivi: dict) -> str:
 
 
 def dettagli_passo(riga: dict) -> list:
-    """Righe di spiegazione di un passo: motivi del KO, errori degli utenti, errori API per endpoint."""
+    """
+    Righe di spiegazione di un passo: blocchi di YouTube, motivi del KO,
+    errori degli utenti, errori API per endpoint.
+    """
     righe = []
+    if riga["limiti"]:
+        righe.append(f"YouTube ha limitato il server {riga['limiti']}× (429/503): errori e tempi di questo "
+                     "passo dipendono da YouTube, non dal server")
     if riga["motivi ko"]:
         righe.append("KO: " + "; ".join(riga["motivi ko"]))
     if riga["dettaglio err"]:

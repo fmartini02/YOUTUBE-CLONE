@@ -24,10 +24,14 @@ Due modi di provare:
 - YOUTUBE VERO: il server normale e `--video` con id veri. Conta anche
   le estrazioni yt-dlp (metadati, flussi, commenti, correlati) e la banda;
   troppe aperture di fila possono far scattare i limiti di YouTube sull'IP
-  di casa: meglio pochi passi.
+  di casa. Per questo i video nuovi si aprono al massimo uno ogni
+  `--apertura-ogni` s fra tutti gli utenti, e dopo un blocco (429/503) la
+  prova frena da sola (`cadenza.py`); i blocchi si contano a parte, e il
+  passo che li ha avuti lo dice: i suoi numeri dipendono da YouTube.
 """
 import argparse
 import asyncio
+import math
 import os
 import sys
 import time
@@ -37,6 +41,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import httpx  # noqa: E402
 
 import report  # noqa: E402
+from cadenza import LIMITI, Cadenza  # noqa: E402
 import schermo  # noqa: E402
 import sistema  # noqa: E402
 import tabella  # noqa: E402
@@ -44,6 +49,9 @@ import verdetto  # noqa: E402
 from utente import utente  # noqa: E402
 
 FINTI = "provaH264xx"
+TENTATIVI_RISCALDAMENTO = 4
+MOTIVO_LIMITE = ("YouTube limita ancora il server. Aspetta 10-15 minuti, controlla i cookie "
+                 "(Impostazioni → Cookie) e riprova, magari con --apertura-ogni più alto.")
 OPZIONI = [  # (opzione, predefinito, aiuto); il tipo è quello del predefinito
     ("--server", "http://127.0.0.1:8090", "indirizzo del server"),
     ("--utenti", "1,2,3,4,6,8,10,12", "passi: utenti insieme, es. 1,2,4,8"),
@@ -62,6 +70,9 @@ OPZIONI = [  # (opzione, predefinito, aiuto); il tipo è quello del predefinito
     ("--max-salto", 3.0, "soglia OK della ripartenza dopo un salto, p95 (s)"),
     ("--timeout-api", 30.0, "secondi prima di dare per fallita una chiamata della pagina"),
     ("--max-stallo", 2.0, "soglia OK dello stallo (%%)"),
+    ("--apertura-ogni", 20.0, "secondi minimi fra due video nuovi, fra tutti gli utenti: anti-blocco "
+                              "di YouTube (0 = nessun freno; coi video finti sempre 0)"),
+    ("--pausa-limite", 120.0, "secondi senza video nuovi dopo un blocco di YouTube (429/503)"),
     ("--larghezza", 0, "colonne della tabella (0 = quelle del terminale)"),
     ("--pid", 0, "pid del server (0 = cercato da solo)"),
 ]
@@ -83,7 +94,9 @@ def _argomenti():
     cfg.video, cfg.passi = cfg.video.split(","), [int(n) for n in cfg.utenti.split(",")]
     cfg.parametri_mux = (f"quality={cfg.qualita}" + (f"&codec={cfg.codec}" if cfg.codec else "")
                          + ("" if cfg.senza_mse else "&tempi=sorgente"))
-    cfg.immagini = not cfg.solo_player and not all(v.startswith(("prova", "spons")) for v in cfg.video)
+    finti = all(v.startswith(("prova", "spons")) for v in cfg.video)
+    cfg.immagini = not cfg.solo_player and not finti
+    cfg.cadenza = Cadenza(0.0 if finti else cfg.apertura_ogni, cfg.pausa_limite)
     return cfg
 
 
@@ -104,7 +117,7 @@ async def _passo(cfg, n: int, radice, durata: float, avanzamento: bool):
     """N utenti per `durata` secondi → (riga della tabella, statistiche grezze)."""
     stat = {"aperture_t": [], "salti_t": [], "api": {}, "err_api": {}, "motivi_err": {}, "video": 0,
             "aperture": 0, "salti": 0, "salti_buffer": 0, "pause": 0, "stallo": 0.0, "stalli": 0,
-            "visto": 0.0, "byte": 0, "errori": 0}
+            "visto": 0.0, "byte": 0, "errori": 0, "limiti": 0}
     campioni, fermo = [], asyncio.Event()
     t0 = time.monotonic()
     mostra = (lambda: schermo.progresso(n, time.monotonic() - t0, durata, stat)) if avanzamento else None
@@ -118,12 +131,25 @@ async def _passo(cfg, n: int, radice, durata: float, avanzamento: bool):
 
 
 async def _riscalda(cfg) -> None:
-    """Un /api/watch per video prima di misurare: i finti si generano al primo uso, i veri entrano in cache."""
+    """
+    Un /api/watch per video prima di misurare: i finti si generano al primo
+    uso, i veri entrano in cache. Anche qui un video nuovo per turno
+    (`cadenza.py`); se YouTube limita il server si aspetta e si riprova.
+    """
     print("Riscaldamento (i finti si generano al primo uso, anche minuti sul Raspberry; non conta)...", flush=True)
     async with httpx.AsyncClient(base_url=cfg.server, timeout=600) as client:
         for video in cfg.video:
-            if (await client.get(f"/api/watch/{video}")).status_code != 200:
-                sys.exit(f"/api/watch/{video} non risponde 200: server o id sbagliati?")
+            for tentativo in range(1, TENTATIVI_RISCALDAMENTO + 1):
+                await cfg.cadenza.turno(math.inf)
+                risposta = await client.get(f"/api/watch/{video}")
+                if not cfg.cadenza.segnala(risposta, {}) or tentativo == TENTATIVI_RISCALDAMENTO:
+                    break
+                attesa = max(0.0, cfg.cadenza.fine_pausa - time.monotonic())
+                print(f"  YouTube limita il server ({video}: HTTP {risposta.status_code}): "
+                      f"riprovo fra {attesa:.0f} s ({tentativo}/{TENTATIVI_RISCALDAMENTO - 1})...", flush=True)
+            if risposta.status_code != 200:
+                sys.exit(f"/api/watch/{video} risponde HTTP {risposta.status_code}: "
+                         + (MOTIVO_LIMITE if risposta.status_code in LIMITI else "server o id sbagliati?"))
 
 
 async def main() -> None:

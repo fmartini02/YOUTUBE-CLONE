@@ -33,7 +33,8 @@ def progresso(n: int, trascorso: float, durata: float, stat: dict) -> None:
     pieni = int(20 * min(1.0, trascorso / durata))
     riga = (f"  {n:>3} utenti  [{'█' * pieni}{'░' * (20 - pieni)}] {trascorso:3.0f}/{durata:.0f} s"
             f"  video {stat['video']} · salti {stat['salti']}+{stat['salti_buffer']} nel buffer"
-            f" · errori {stat['errori']} · API {sum(sum(m.values()) for m in stat['err_api'].values())}")
+            f" · errori {stat['errori']} · API {sum(sum(m.values()) for m in stat['err_api'].values())}"
+            + (f" · blocchi YouTube {stat['limiti']}" if stat["limiti"] else ""))
     print("\r\033[K" + riga[:larghezza - 1], end="", flush=True)
 
 

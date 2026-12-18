@@ -32,12 +32,14 @@ async def _chiama(rete: tuple, nome: str, url: str, json: bool = True):
     """
     GET cronometrato in `stat["api"][nome]`; → JSON (o byte) se 200,
     altrimenti None e il motivo contato in `stat["err_api"][nome]`.
-    `rete` = (client, stat, timeout in secondi).
+    `rete` = (client, stat, timeout in secondi, cadenza): i blocchi di
+    YouTube (429/503) li vede anche la cadenza, che frena le aperture.
     """
-    client, stat, timeout = rete
+    client, stat, timeout, cadenza = rete
     t0, motivo, dati = time.monotonic(), None, None
     try:
         risposta = await client.get(url, timeout=timeout)
+        cadenza.segnala(risposta, stat)
         if risposta.status_code != 200:
             motivo = f"HTTP {risposta.status_code}"
         else:
@@ -58,7 +60,7 @@ async def _miniature(rete: tuple, urls: list) -> None:
 
 async def carica_pagina(client, cfg, stat: dict, visione) -> None:
     """Le chiamate della pagina di `visione.video`; mette in `visione.durata` quella di /api/watch."""
-    v, rete = visione.video, (client, stat, cfg.timeout_api)
+    v, rete = visione.video, (client, stat, cfg.timeout_api, cfg.cadenza)
     chiamate = [("watch", f"/api/watch/{v}"), ("sponsor", f"/api/sponsorblock/{v}")]
     if not cfg.solo_player:
         chiamate += [("commenti", f"/api/comments/{v}?limit=40"), ("correlati", f"/api/related/{v}?limit=20")]
