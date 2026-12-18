@@ -57,6 +57,15 @@ const CONNECT_BTN_STYLE = {
   fontSize: 15, fontWeight: 600, marginTop: 8,
 };
 
+// Un indirizzo salvato in passato può essere `localhost`, che sul telefono
+// indica il telefono stesso: funziona solo con `adb reverse` (issue #38).
+const AVVISO_LOCALHOST = (
+  <div style={{ fontSize: 13, color: "#f5b942", maxWidth: 320, lineHeight: 1.5 }}>
+    «localhost» qui indica il telefono, non il PC: funziona solo collegandolo via USB con
+    <code> adb reverse</code>. Di solito serve l'IP del PC, es. 192.168.1.11:8090.
+  </div>
+);
+
 function ServerSetupForm({ address, setAddress, checking, error, onConnect }) {
   return (
     <>
@@ -69,6 +78,7 @@ function ServerSetupForm({ address, setAddress, checking, error, onConnect }) {
         autoCorrect="off"
         style={INPUT_STYLE}
       />
+      {/^\s*(https?:\/\/)?(localhost|127\.)/i.test(address) && AVVISO_LOCALHOST}
       {error && <div style={{ fontSize: 13, color: "#ff6060", maxWidth: 320, lineHeight: 1.5 }}>{error}</div>}
       <button onClick={onConnect} disabled={checking} style={CONNECT_BTN_STYLE}>
         {checking ? "Verifica in corso..." : "Connetti"}

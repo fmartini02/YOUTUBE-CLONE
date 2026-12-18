@@ -33,10 +33,10 @@ export default function CodecSection() {
   };
 
   return (
-    <Section title="Codec video del dispositivo" icon="🎞️">
+    <Section title="Codec video del dispositivo" icon="movie">
       {!dati && <div style={{ fontSize: 14, color: "var(--text3)" }}>Test non disponibile su questo browser: il server sceglie il formato da sé.</div>}
       {dati && CODEC_ORDINE.map(c => (
-        <StatusRow key={c.id} icon={dati[c.id] ? "✅" : "❌"} label={c.nome} color={dati[c.id] ? undefined : "var(--text3)"} />
+        <StatusRow key={c.id} icon={dati[c.id] ? "check_circle" : "cancel"} label={c.nome} color={dati[c.id] ? undefined : "var(--text3)"} />
       ))}
       {dati && <RiepilogoCodec dati={dati} />}
       <button className="action-btn" onClick={ripeti} disabled={inCorso}>{inCorso ? "Test in corso…" : "Ripeti il test"}</button>

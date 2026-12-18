@@ -291,10 +291,17 @@ quale requisito manca.
 Al Chromecast lo stream viene servito in H.264+AAC (invece del meglio assoluto,
 che oggi è AV1+Opus e la maggior parte dei dispositivi Cast non lo decodifica).
 
-Facoltativo: registrando una *Custom Receiver App* su
-[cast.google.com/publish](https://cast.google.com/publish) (5 € una tantum) la TV
-mostra la schermata YTProxy — `http://IP-DEL-PC:8090/cast-receiver.html` — invece
-di quella generica di Google. L'App ID si incolla in Impostazioni.
+Facoltativo: registrando una *Custom Receiver App* la TV mostra la schermata
+YTProxy invece di quella generica di Google. Senza registrazione il Chromecast
+funziona lo stesso.
+
+1. Su [cast.google.com/publish](https://cast.google.com/publish) registra un
+   account sviluppatore (5 € una tantum).
+2. *Add new application* → *Custom Receiver*, con URL
+   `http://IP-DEL-PC:8090/cast-receiver.html`.
+3. Copia l'**App ID** generato in `frontend/.env`: `VITE_CAST_APP_ID=XXXXXXXX`.
+4. Ricompila: `npm run build` (web e desktop) oppure `./scripts/build_apk.sh`
+   (app Android, che legge lo stesso `.env` e lo passa al Cast SDK nativo).
 
 ---
 

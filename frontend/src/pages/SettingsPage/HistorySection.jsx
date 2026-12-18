@@ -12,7 +12,7 @@ async function clearHistory(addToast) {
 
 export default function HistorySection({ navigate, addToast }) {
   return (
-    <Section title="Cronologia" icon="🕐">
+    <Section title="Cronologia" icon="history">
       <p style={{ fontSize: 14, color: "var(--text2)", marginBottom: 12 }}>
         La cronologia è salvata localmente sul server.
       </p>

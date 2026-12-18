@@ -5,7 +5,7 @@ import { Section } from "./settingsShared";
 export default function ServerSection() {
   if (!isCapacitor()) return null;
   return (
-    <Section title="Server" icon="🖥️">
+    <Section title="Server" icon="dns">
       <p style={{ fontSize: 14, color: "var(--text2)", marginBottom: 12, lineHeight: 1.6 }}>
         Connesso a <strong style={{ color: "var(--text)" }}>{getServerBase()}</strong>
       </p>

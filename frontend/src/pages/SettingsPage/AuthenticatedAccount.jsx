@@ -4,7 +4,7 @@ import { StatusRow } from "./settingsShared";
 export default function AuthenticatedAccount({ status, onSync, onLogout }) {
   return (
     <div>
-      <StatusRow icon="✅" label="Account collegato" sublabel={`${status.subscription_count} canali iscritti`} color="var(--green)" />
+      <StatusRow icon="check_circle" label="Account collegato" sublabel={`${status.subscription_count} canali iscritti`} color="var(--green)" />
       <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
         <button className="action-btn" onClick={onSync}>🔄 Sincronizza ora</button>
         <button className="action-btn" onClick={onLogout}>🚪 Disconnetti</button>

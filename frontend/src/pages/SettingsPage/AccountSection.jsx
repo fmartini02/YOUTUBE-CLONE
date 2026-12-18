@@ -4,19 +4,19 @@ import AuthenticatedAccount from "./AuthenticatedAccount";
 import UnauthenticatedAccount from "./UnauthenticatedAccount";
 
 async function handleSync(loadStatus, addToast) {
-  addToast("🔄 Sincronizzazione in corso...");
+  addToast("Sincronizzazione in corso...");
   try {
     const res = await api.syncSubs();
-    addToast(`✅ ${res.subscriptions.length} canali sincronizzati`);
+    addToast(`${res.subscriptions.length} canali sincronizzati`);
     await loadStatus();
   } catch (e) {
-    addToast("❌ Errore sync: " + e.message);
+    addToast("Errore sync: " + e.message);
   }
 }
 
 export default function AccountSection({ oauth, addToast }) {
   return (
-    <Section title="Account Google" icon="🔑">
+    <Section title="Account Google" icon="account_circle">
       {oauth.status?.authenticated ? (
         <AuthenticatedAccount
           status={oauth.status}

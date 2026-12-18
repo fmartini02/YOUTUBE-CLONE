@@ -26,7 +26,7 @@ export default function CookieStatusBlock({ status, onImportFile, onDelete }) {
   return (
     <div>
       <StatusRow
-        icon={cookieWarning ? "⚠️" : "✅"}
+        icon={cookieWarning ? "warning" : "check_circle"}
         label={!cookieLoggedIn ? "Cookie senza sessione YouTube" : cookieWarning ? "Cookie da aggiornare" : "Cookie attivi"}
         sublabel={`Età: ${status.cookie.age_days} giorni`}
         color={cookieWarning ? "#ffc800" : "var(--green)"}

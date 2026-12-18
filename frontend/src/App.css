@@ -1616,3 +1616,14 @@ html[data-pip] .player-wrap > :not(video):not(.player-spinner) { display: none !
 /* Icona grande degli stati vuoti (home, playlist, iscrizioni...): Material
    Symbols al posto delle emoji, che cambiano aspetto da un telefono all'altro. */
 .stato-vuoto-icona { display: block; font-size: 48px; margin: 0 auto 12px; color: var(--text3); }
+
+/* ── Impostazioni: gruppo «Avanzate» chiuso e cookie nell'APK (#38) ─────── */
+.impostazioni-avanzate { margin-top: 8px; }
+.impostazioni-avanzate > summary {
+  cursor: pointer; padding: 12px 4px; margin-bottom: 8px;
+  font-size: 15px; font-weight: 600; color: var(--text2);
+}
+.cookie-apk {
+  border: 2px dashed var(--border); border-radius: 12px;
+  padding: 20px; text-align: center; cursor: pointer;
+}

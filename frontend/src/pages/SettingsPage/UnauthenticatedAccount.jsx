@@ -19,17 +19,30 @@ function ClientCredentialsForm({ clientId, setClientId, clientSecret, setClientS
         value={clientSecret} onChange={e => setClientSecret(e.target.value)}
       />
       <button className="action-btn primary" onClick={onStart} style={{ alignSelf: "flex-start" }}>
-        🔑 Accedi con Google
+        <span className="material-symbols-outlined" aria-hidden="true">login</span> Accedi con Google
       </button>
     </div>
   );
 }
 
+// I passi sulla console di Google sono per chi installa il server, non per
+// chi usa l'app: restano a portata di mano ma chiusi (issue #38).
 function OAuthSetupIntro() {
   return (
-    <p style={{ fontSize: 14, color: "var(--text2)", marginBottom: 16, lineHeight: 1.6 }}>
-      Per sincronizzare le iscrizioni serve un <strong>Client ID Google</strong> gratuito.
-      <br />
+    <div style={{ fontSize: 14, color: "var(--text2)", marginBottom: 16, lineHeight: 1.6 }}>
+      Collega un account Google per sincronizzare le iscrizioni. Servono il <strong>Client ID</strong> e
+      il <strong>Client Secret</strong> di chi gestisce il server.
+      <details style={{ marginTop: 8 }}>
+        <summary style={{ cursor: "pointer", fontSize: 13 }}>Come ottenerli</summary>
+        <OAuthSetupPassi />
+      </details>
+    </div>
+  );
+}
+
+function OAuthSetupPassi() {
+  return (
+    <p style={{ fontSize: 13, marginTop: 6 }}>
       <a href="https://console.cloud.google.com" target="_blank" style={{ color: "var(--accent)" }}>
         console.cloud.google.com
       </a>
@@ -55,7 +68,7 @@ export default function UnauthenticatedAccount({
         clientSecret={clientSecret} setClientSecret={setClientSecret} onStart={startOAuth}
       />
       {oauthStep === "waiting" && device && (
-        <DeviceCodeBox device={device} onCopy={() => { navigator.clipboard?.writeText(device.user_code); addToast("📋 Codice copiato"); }} />
+        <DeviceCodeBox device={device} onCopy={() => { navigator.clipboard?.writeText(device.user_code); addToast("Codice copiato"); }} />
       )}
     </div>
   );

@@ -19,21 +19,28 @@ export default function SettingsPage({ navigate }) {
   const oauth = useOAuthFlow(addToast);
   const cookies = useCookieManagement(oauth.loadStatus, addToast);
 
+  // Prima le preferenze che si usano davvero, poi la configurazione della
+  // sessione (cookie, account, server); i pannelli tecnici in fondo, in un
+  // gruppo chiuso (issue #38).
   return (
     <div style={{ maxWidth: 700, margin: "0 auto" }}>
-      <h1 style={{ fontSize: 22, fontWeight: 700, marginBottom: 24 }}>⚙️ Impostazioni</h1>
+      <h1 style={{ fontSize: 22, fontWeight: 700, marginBottom: 24 }}>Impostazioni</h1>
 
-      <Section title="Diagnostica Chromecast" icon="🩺">
-        <CastDiagnostics />
-      </Section>
-      <ServerSection />
-      <ChromecastGuideSection />
-      <AccountSection oauth={oauth} addToast={addToast} />
-      <CookiesSection status={oauth.status} cookies={cookies} />
       <PreferencesSection prefs={prefs} salvaPrefs={salvaPrefs} />
-      <CodecSection />
       <SponsorBlockSection prefs={prefs} salvaPrefs={salvaPrefs} />
       <HistorySection navigate={navigate} addToast={addToast} />
+      <CookiesSection status={oauth.status} cookies={cookies} />
+      <AccountSection oauth={oauth} addToast={addToast} />
+      <ServerSection />
+
+      <details className="impostazioni-avanzate">
+        <summary>Avanzate</summary>
+        <CodecSection />
+        <ChromecastGuideSection />
+        <Section title="Diagnostica Chromecast" icon="monitor_heart">
+          <CastDiagnostics />
+        </Section>
+      </details>
 
       <ToastContainer />
     </div>
