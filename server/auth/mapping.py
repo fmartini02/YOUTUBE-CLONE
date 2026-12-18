@@ -1,4 +1,5 @@
 """mapping.py — voce grezza di yt-dlp / della Data API -> formato usato dal frontend."""
+import re
 from typing import Optional
 
 
@@ -45,17 +46,30 @@ def is_video_entry(e) -> bool:
 _TITOLI_NON_DISPONIBILI = {"[Private video]", "[Deleted video]"}
 
 
+# "Shakira and 2 more": i video con più autori. yt-dlp chiede le pagine in
+# inglese, quindi il testo arriva sempre così e va tradotto (issue #37).
+_PIU_AUTORI = re.compile(r"^(.+) and (\d+) more$")
+
+
 def map_video_entry(e: dict) -> dict:
-    """Voce grezza di yt-dlp → formato usato dal frontend."""
+    """
+    Voce grezza di yt-dlp → formato usato dal frontend.
+
+    La data delle liste è sempre approssimata: yt-dlp la ricava da testi come
+    «2 anni fa» (`approximate_date`), quindi cade sul giorno di oggi di due
+    anni fa. `data_approssimata` dice al frontend di mostrarla in forma
+    relativa invece di spacciarla per una data precisa (issue #37).
+    """
     return {
         "id": e.get("id"),
         "title": e.get("title"),
-        "channel": e.get("uploader") or e.get("channel"),
+        "channel": _PIU_AUTORI.sub(r"\1 e altri \2", e.get("uploader") or e.get("channel") or "") or None,
         "channel_id": e.get("channel_id"),
         "duration": e.get("duration"),
         "views": e.get("view_count"),
         "thumbnail": f"https://i.ytimg.com/vi/{e.get('id')}/hqdefault.jpg",
         "published": _timestamp_to_upload_date(e.get("timestamp")),
+        "data_approssimata": bool(e.get("timestamp")),
     }
 
 

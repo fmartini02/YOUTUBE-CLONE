@@ -1,4 +1,4 @@
-import { formatDuration, formatViews, proxyImg } from "../../api";
+import { formatDate, formatDuration, formatViews, proxyImg } from "../../api";
 import ChannelLink, { daLinkCanale } from "../../components/ChannelLink";
 import WatchProgressBar from "../../components/WatchProgressBar";
 import { queuePayloadFor } from "../../components/CastRemote/castRemoteHelpers";
@@ -30,7 +30,11 @@ function RelatedItem({ v, navigate, onQueue }) {
         <div className="related-channel">
           <ChannelLink channelId={v.channel_id} name={v.channel} navigate={navigate} />
         </div>
-        <div className="related-views">{formatViews(v.views)}</div>
+        {/* Le voci del Mix di YouTube non hanno né visualizzazioni né data
+            (yt-dlp non le dà): la riga c'è solo per quelle che le hanno. */}
+        <div className="related-views">
+          {[formatViews(v.views), formatDate(v.published, v.data_approssimata)].filter(Boolean).join(" • ")}
+        </div>
       </div>
       <RelatedQueueBtn onQueue={onQueue} v={v} />
     </div>

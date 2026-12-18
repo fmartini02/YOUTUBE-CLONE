@@ -7,7 +7,7 @@ function VideoMeta({ v, navigate }) {
     <div className="search-meta">
       <div className="search-title">{v.title}</div>
       <div className="search-stats">
-        {[formatViews(v.views), v.published ? formatDate(v.published) : ""].filter(Boolean).join(" • ")}
+        {[formatViews(v.views), formatDate(v.published, v.data_approssimata)].filter(Boolean).join(" • ")}
       </div>
       <div className="search-channel">
         <ChannelLink channelId={v.channel_id} name={v.channel} navigate={navigate} />

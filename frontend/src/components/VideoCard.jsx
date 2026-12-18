@@ -22,7 +22,7 @@ function Thumbnail({ video }) {
 // visualizzazioni per i video appena usciti, e senza questo la riga
 // cominciava con un "• " orfano.
 function videoStatsLine(video) {
-  return [formatViews(video.views), video.published ? formatDate(video.published) : ""]
+  return [formatViews(video.views), formatDate(video.published, video.data_approssimata)]
     .filter(Boolean).join(" • ");
 }
 
