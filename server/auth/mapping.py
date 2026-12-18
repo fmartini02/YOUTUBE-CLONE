@@ -70,6 +70,10 @@ def map_video_entry(e: dict) -> dict:
         "thumbnail": f"https://i.ytimg.com/vi/{e.get('id')}/hqdefault.jpg",
         "published": _timestamp_to_upload_date(e.get("timestamp")),
         "data_approssimata": bool(e.get("timestamp")),
+        # Badge LIVE / "in programma" sulla scheda: la ricerca lo dà già, le
+        # schede dei canali grazie a ytdlp/patch_dirette.py.
+        "live_status": e.get("live_status"),
+        "concurrent_view_count": e.get("concurrent_view_count"),
     }
 
 

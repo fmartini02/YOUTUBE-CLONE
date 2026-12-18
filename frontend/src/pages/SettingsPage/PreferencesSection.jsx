@@ -1,4 +1,5 @@
 import { Section, PrefRow, PrefToggle } from "./settingsShared";
+import ModalitaTvToggle from "../../tv/ModalitaTvToggle";
 
 const QUALITY_OPTIONS = [
   { value: "best", label: "Migliore disponibile" },
@@ -38,6 +39,7 @@ export default function PreferencesSection({ prefs, salvaPrefs }) {
         sublabel="Riapre i video dal punto in cui li avevi lasciati e mostra la barra rossa sulle miniature"
         value={prefs.resume !== false} onChange={v => salvaPrefs({ resume: v })}
       />
+      <ModalitaTvToggle />
     </Section>
   );
 }

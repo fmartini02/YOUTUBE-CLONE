@@ -55,8 +55,7 @@ def _mux_formats(video_id: str, quality: str, compat: bool, hq: bool = False, co
     — vedi l'header `X-Mux-Codecs` in `mux_stream`.
     """
     key = (video_id, quality, compat, hq, codec)
-    hit = _mux_fmt_cache.get(key)
-    if hit and time.time() - hit[0] < _MUX_FMT_CACHE_TTL:
+    if (hit := _mux_fmt_cache.get(key)) and time.time() - hit[0] < _MUX_FMT_CACHE_TTL:
         return hit[1]
 
     # compat=1 (usato dal Chromecast): forza H.264+AAC invece del meglio
@@ -71,6 +70,11 @@ def _mux_formats(video_id: str, quality: str, compat: bool, hq: bool = False, co
     if not info:
         return None
 
+    # Una diretta (solo HLS, senza fine) va su /api/live, non qui: ffmpeg
+    # resterebbe acceso a leggerla finché il client non chiude. Succede
+    # davvero: il player si monta prima che /api/watch dica che è una diretta.
+    if not info or info.get("live_status") == "is_live":
+        return None
     requested = info.get("requested_formats")
     if requested and len(requested) >= 2:
         video_fmt = next((f for f in requested if f.get("vcodec") != "none"), requested[0])
@@ -84,8 +88,7 @@ def _mux_formats(video_id: str, quality: str, compat: bool, hq: bool = False, co
         webm = compat and hq and video_fmt.get("ext") == "webm"
         urls = (video_fmt["url"], audio_fmt["url"], "webm" if webm else "mp4", codec_mse(video_fmt), audio_fmt.get("acodec") or "")
     else:
-        url = info.get("url")
-        if not url:
+        if not (url := info.get("url")):
             return None
         urls = (url, None, "mp4", codec_mse(info), info.get("acodec") or "")
 

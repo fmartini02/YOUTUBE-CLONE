@@ -17,4 +17,9 @@ export const streamingEndpoints = {
   // ricarica il media da un altro punto (vedi CastRemote / nativeCast.js).
   castUrl: (id, quality = "best", start = 0) =>
     `${getLanBase()}/api/mux/${id}?quality=${quality}&compat=1${start > 0 ? `&start=${start.toFixed(2)}` : ""}`,
+  // Dirette (`live_status: "is_live"`): playlist HLS servita dal server
+  // (server/routers/live.py), letta da hls.js nel player e nativamente dal
+  // Chromecast. Nessun `start`/qualità: la qualità la sceglie hls.js.
+  liveUrl: (id) => `${getServerBase()}/api/live/${id}/master.m3u8`,
+  castLiveUrl: (id) => `${getLanBase()}/api/live/${id}/master.m3u8`,
 };

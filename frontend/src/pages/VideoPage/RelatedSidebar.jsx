@@ -1,4 +1,5 @@
-import { formatDate, formatDuration, formatViews, proxyImg } from "../../api";
+import { proxyImg } from "../../api";
+import { DurataOLive, rigaStatistiche } from "../../components/LiveBadge";
 import ChannelLink, { daLinkCanale } from "../../components/ChannelLink";
 import WatchProgressBar from "../../components/WatchProgressBar";
 import { queuePayloadFor } from "../../components/CastRemote/castRemoteHelpers";
@@ -22,7 +23,7 @@ function RelatedItem({ v, navigate, onQueue }) {
     >
       <div className="related-thumb">
         <img src={proxyImg(v.thumbnail)} alt={v.title} />
-        {v.duration && <span className="related-duration">{formatDuration(v.duration)}</span>}
+        <DurataOLive video={v} className="related-duration" />
         <WatchProgressBar videoId={v.id} />
       </div>
       <div className="related-meta">
@@ -33,7 +34,7 @@ function RelatedItem({ v, navigate, onQueue }) {
         {/* Le voci del Mix di YouTube non hanno né visualizzazioni né data
             (yt-dlp non le dà): la riga c'è solo per quelle che le hanno. */}
         <div className="related-views">
-          {[formatViews(v.views), formatDate(v.published, v.data_approssimata)].filter(Boolean).join(" • ")}
+          {rigaStatistiche(v)}
         </div>
       </div>
       <RelatedQueueBtn onQueue={onQueue} v={v} />

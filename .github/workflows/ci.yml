@@ -1,0 +1,125 @@
+# CI di YTProxy: i controlli che prima dipendevano dal ricordarsi di lanciarli.
+#
+# - norma: stile 5/25/5 (CLAUDE.md) su Python e JS/JSX;
+# - frontend: `npm run build` e confronto con frontend/dist committato
+#   (il build di Vite è deterministico: stessi sorgenti, stessi nomi con hash);
+# - server: import dell'app (sintassi e import rotti) e test di /api/mux,
+#   offline con media sintetici generati da ffmpeg;
+# - docker: l'immagine si costruisce;
+# - riproduzione nel browser (Playwright, ~15 min): solo su avvio manuale,
+#   perché misura blocchi e sincronia in tempo reale e su una macchina
+#   condivisa i tempi non sono quelli di un telefono.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      e2e:
+        description: "Lancia anche i test della riproduzione nel browser (~15 min)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Norma 5/25/5 e dist/ allineato
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - name: Norma 5/25/5 (Python)
+        run: python3 scripts/norm_check.py
+      - name: Norma 5/25/5 (JS/JSX)
+        run: node scripts/norm_check.mjs
+      - run: npm run build
+        working-directory: frontend
+      - name: frontend/dist corrisponde ai sorgenti
+        run: |
+          if [ -n "$(git status --porcelain -- frontend/dist)" ]; then
+            git status --short -- frontend/dist
+            echo "::error::frontend/dist non corrisponde ai sorgenti: lancia 'npm run build' e committa dist/"
+            exit 1
+          fi
+
+  server:
+    name: Server e test di /api/mux
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"   # come l'immagine Docker
+          cache: pip
+          cache-dependency-path: server/requirements*.txt
+      - run: pip install -r server/requirements-dev.txt
+      - name: Compilazione e import dell'app
+        run: |
+          python -m compileall -q server
+          cd server && YTPROXY_DATA="$(mktemp -d)" python -c "import main"
+      - name: ffmpeg con gli encoder dei media sintetici
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+          for e in libx264 libsvtav1 libvpx-vp9 libopus; do
+            ffmpeg -hide_banner -encoders | grep -q " $e " || { echo "::error::manca l'encoder $e"; exit 1; }
+          done
+      # Le righe FAILED/ERROR diventano annotazioni della run: si leggono
+      # nella pagina della PR e dall'API senza i permessi che servono per
+      # scaricare i log completi.
+      - name: pytest
+        run: |
+          set -o pipefail
+          python -m pytest -rfE --tb=short 2>&1 | tee pytest.log || {
+            grep -E "^(FAILED|ERROR) " pytest.log | head -20 | sed 's/^/::error title=pytest::/'
+            grep -E "^E  " pytest.log | head -20 | sed 's/^/::warning title=pytest (dettaglio)::/'
+            exit 1
+          }
+
+  docker:
+    name: Immagine Docker
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -f docker/Dockerfile -t ytproxy:ci .
+
+  riproduzione:
+    name: Riproduzione nel browser (Playwright)
+    if: github.event_name == 'workflow_dispatch' && inputs.e2e
+    needs: [frontend, server]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: .venv del server e ffmpeg
+        run: |
+          python -m venv .venv && .venv/bin/pip install -r server/requirements-dev.txt
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Chromium di Playwright
+        working-directory: frontend
+        run: npm ci && npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+        working-directory: frontend
+      - uses: actions/upload-artifact@v5
+        if: failure()
+        with:
+          name: tracce-playwright
+          path: frontend/test-results

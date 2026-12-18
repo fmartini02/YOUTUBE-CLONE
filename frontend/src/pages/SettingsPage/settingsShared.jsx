@@ -47,7 +47,9 @@ export function PrefToggle({ label, sublabel, value, onChange }) {
         {sublabel && <div style={{ fontSize: 12, color: "var(--text3)" }}>{sublabel}</div>}
       </span>
       <div
+        role="switch" aria-checked={!!value} aria-label={label} tabIndex={0}
         onClick={() => onChange(!value)}
+        onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onChange(!value); } }}
         style={{
           width: 44, height: 24, borderRadius: 12, cursor: "pointer",
           background: value ? "var(--accent)" : "var(--border)",

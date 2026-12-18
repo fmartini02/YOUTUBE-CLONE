@@ -17,7 +17,8 @@ const FONT_SCALE = { small: 0.75, normal: 1, large: 1.4 };
 export function useCastReload(cast, videoId, castMedia) {
   return useCallback((quality, subLang, subSize) => {
     if (!cast?.remote) return;
-    const media = { ...castMedia, streamUrl: api.castUrl(videoId, quality) };
+    // Una diretta resta sul suo HLS (la qualità la sceglie il receiver).
+    const media = castMedia.live ? castMedia : { ...castMedia, streamUrl: api.castUrl(videoId, quality) };
     const sub = subLang ? { url: api.castSubtitleUrl(videoId, subLang), lang: subLang } : null;
     cast.remote.reload(media, {
       at: cast.position,

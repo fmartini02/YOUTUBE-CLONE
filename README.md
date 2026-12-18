@@ -111,6 +111,23 @@ Per trovare l'IP del PC:
 
 > L'indirizzo sarà tipo `192.168.1.XX` — lo script di avvio te lo stampa già pronto.
 
+### Modalità TV (telecomando)
+
+Sul browser di una Smart TV (Samsung Tizen, LG webOS, Android/Google TV,
+Fire TV, Sony, Philips, Hisense…) l'app passa da sola in **modalità TV**:
+schede e testi più grandi, il fuoco ben visibile, e si usa col telecomando.
+Su altri dispositivi si accende da **Impostazioni → Preferenze → Modalità TV**
+(vale solo per quel dispositivo).
+
+| Tasto | Nelle pagine | Sul player |
+|---|---|---|
+| Frecce | spostano il fuoco su schede, menu e pulsanti | ←/→ salto di 10 s, ↓ entra nella barra dei comandi, ↑ li mostra |
+| OK | apre la scheda o preme il pulsante | play / pausa |
+| Indietro | torna alla pagina precedente | chiude il menu → esce dallo schermo intero → torna indietro |
+
+Scendendo nella griglia la home carica da sola i video successivi. Il menu ⋮
+delle schede col telecomando non si raggiunge: la scheda si apre intera.
+
 ### Installare come app (PWA)
 
 Dal browser YTProxy si installa come un'app, senza APK né store: icona sulla

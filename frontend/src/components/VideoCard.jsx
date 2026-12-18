@@ -1,4 +1,5 @@
-import { formatDuration, formatViews, formatDate, proxyImg } from "../api";
+import { proxyImg } from "../api";
+import { DurataOLive, rigaStatistiche } from "./LiveBadge";
 import ChannelLink, { daLinkCanale } from "./ChannelLink";
 import VideoCardMenu, { daMenuCard } from "./VideoCardMenu";
 import WatchProgressBar from "./WatchProgressBar";
@@ -10,20 +11,12 @@ function Thumbnail({ video }) {
           partono finché lo schermo non è acceso e composto, e restavano vuote
           (le miniature ora passano comunque dal proxy locale, veloce). */}
       <img src={proxyImg(video.thumbnail)} alt={video.title} />
-      {video.duration && <span className="duration">{formatDuration(video.duration)}</span>}
+      <DurataOLive video={video} />
       <WatchProgressBar videoId={video.id} />
       {/* Sulla copertina non c'è nessun comando: cliccare ovunque fa partire
           il video, come su YouTube. Il download sta solo nella pagina video. */}
     </div>
   );
-}
-
-// Il separatore solo se c'è davvero qualcosa da separare: YouTube non dà le
-// visualizzazioni per i video appena usciti, e senza questo la riga
-// cominciava con un "• " orfano.
-function videoStatsLine(video) {
-  return [formatViews(video.views), formatDate(video.published, video.data_approssimata)]
-    .filter(Boolean).join(" • ");
 }
 
 // referrerPolicy no-referrer: con il Referer di localhost i server
@@ -46,7 +39,7 @@ function VideoMeta({ video, navigate, avatar }) {
         <div className="video-channel">
           <ChannelLink channelId={video.channel_id} name={video.channel} navigate={navigate} />
         </div>
-        <div className="video-stats">{videoStatsLine(video)}</div>
+        <div className="video-stats">{rigaStatistiche(video)}</div>
       </div>
       <VideoCardMenu video={video} />
     </div>

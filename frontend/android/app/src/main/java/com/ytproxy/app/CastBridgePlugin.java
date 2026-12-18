@@ -17,6 +17,8 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
 import com.google.android.gms.cast.CastMediaControlIntent;
+import com.google.android.gms.cast.HlsSegmentFormat;
+import com.google.android.gms.cast.HlsVideoSegmentFormat;
 import com.google.android.gms.cast.MediaInfo;
 import com.google.android.gms.cast.MediaLoadRequestData;
 import com.google.android.gms.cast.MediaMetadata;
@@ -235,6 +237,7 @@ public class CastBridgePlugin extends Plugin {
     /**
      * {@link MediaInfo} dal payload JS: url, contenitore, titolo/canale,
      * miniatura, videoId in customData (serve a riconoscere il video sulla TV),
+     * stream LIVE per le dirette,
      * ed eventuali track sottotitolo side-loaded con stile (fase 2). Condiviso
      * fra {@link #loadMedia} e {@link #queueAdd}.
      */
@@ -248,11 +251,18 @@ public class CastBridgePlugin extends Plugin {
         JSONObject customData = new JSONObject();
         customData.put("videoId", call.getString("videoId", ""));
 
+        boolean live = call.getBoolean("live", false);
         MediaInfo.Builder info = new MediaInfo.Builder(call.getString("url", ""))
-                .setStreamType(MediaInfo.STREAM_TYPE_BUFFERED)
+                .setStreamType(live ? MediaInfo.STREAM_TYPE_LIVE : MediaInfo.STREAM_TYPE_BUFFERED)
                 .setContentType(call.getString("contentType", "video/mp4"))
                 .setMetadata(meta)
                 .setCustomData(customData);
+        // Diretta (HLS da /api/live): video sempre in MPEG-TS, audio negli
+        // stessi segmenti o in segmenti AAC propri (vedi castMedia.js).
+        if (live) {
+            info.setHlsSegmentFormat(call.getBoolean("audioSeparato", false) ? HlsSegmentFormat.AAC : HlsSegmentFormat.TS)
+                .setHlsVideoSegmentFormat(HlsVideoSegmentFormat.MPEG2_TS);
+        }
         List<MediaTrack> tracks = parseTracks(call.getArray("tracks", null));
         if (!tracks.isEmpty()) {
             info.setMediaTracks(tracks);

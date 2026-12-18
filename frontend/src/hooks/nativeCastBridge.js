@@ -23,6 +23,9 @@ export function nativeLoadPayload(media, currentTime, opts) {
     thumbnail: media.thumbnail || "",
     videoId: media.videoId || "",
     currentTime: currentTime || 0,
+    // Diretta: stream LIVE e formato dei segmenti HLS (vedi buildMediaInfo in castMedia.js).
+    live: !!media.live,
+    audioSeparato: !!media.audioSeparato,
   };
   if (opts?.sub?.url) {
     p.tracks = [{ trackId: 1, url: opts.sub.url, lang: opts.sub.lang || "", name: opts.sub.lang || "CC" }];

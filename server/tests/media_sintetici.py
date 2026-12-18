@@ -37,7 +37,16 @@ while _t < DURATA - 1:
 KEYFRAME = [0.0, 1.8, 4.6, 6.0, 9.4, 11.2, 14.8, 17.0, 18.6, 22.4, 25.0, 27.2,
             30.8, 32.6, 36.0, 38.4, 40.2, 43.8, 46.0, 48.2, 51.6, 53.4, 56.2, 58.0]
 _CARTELLA = Path(__file__).parent / ".media"
-_VERSIONE = "v2"
+_VERSIONE = "v3"
+
+
+# SVT-AV1 rispetta i keyframe di -force_key_frames solo con
+# enable-force-key-frames: ffmpeg lo attiva da sé solo con GOP 1. SVT-AV1
+# recenti (2.x, ffmpeg 7-8) li fanno comunque keyframe; la 1.7 di Ubuntu 24.04
+# (CI, ffmpeg 6.1) senza il parametro li ignora, e restano i soli keyframe del
+# GOP (0 e 40 s): i salti dei test non atterrano più fra due keyframe.
+# Richiede CRF e "random access", i predefiniti.
+_SVT_KEYFRAME_FORZATI = ["-svtav1-params", "enable-force-key-frames=1"]
 
 # variante: (codec video ffmpeg, estensione video, vcodec per yt-dlp,
 #            codec audio ffmpeg, estensione audio, acodec per yt-dlp)
@@ -45,7 +54,7 @@ _VERSIONE = "v2"
 VARIANTI = {
     "h264": (["libx264", "-preset", "veryfast", "-bf", "2", "-profile:v", "high"], "mp4", "avc1.64001e",
              ["aac", "-b:a", "128k"], "m4a", "mp4a.40.2"),
-    "av1": (["libsvtav1", "-preset", "10"], "mp4", "av01.0.04M.08",
+    "av1": (["libsvtav1", "-preset", "10", *_SVT_KEYFRAME_FORZATI], "mp4", "av01.0.04M.08",
             ["libopus", "-b:a", "128k"], "webm", "opus"),
     "vp9": (["libvpx-vp9", "-deadline", "realtime", "-cpu-used", "8", "-b:v", "500k"], "webm", "vp9",
             ["libopus", "-b:a", "128k"], "webm", "opus"),

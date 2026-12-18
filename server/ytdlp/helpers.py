@@ -35,15 +35,23 @@ async def in_executor(fn, *args):
     return await asyncio.get_running_loop().run_in_executor(None, fn, *args)
 
 
-def _estrai_video(video_id: str, format_selector: Optional[str] = None) -> dict:
+def _estrai_video(video_id: str, format_selector: Optional[str] = None, senza_formati: bool = False) -> dict:
     """
     Estrazione completa di un singolo video. **Bloccante**: va sempre passata a
     `in_executor`, mai chiamata direttamente da un `async def`.
 
     `format_selector` serve solo a chi vuole anche un URL di riproduzione
     (/api/stream, /api/watch); i soli metadati non ne hanno bisogno.
+
+    `senza_formati=True` (solo /api/watch): un video senza formati torna coi
+    suoi metadati invece che come `None`. È il caso delle dirette e delle
+    prime visioni programmate (`is_upcoming`), di cui la pagina mostra
+    l'orario d'inizio.
     """
     opts = {**ydl_opts_base(), "extract_flat": False}
+    if senza_formati:
+        from ytdlp.logger_limiti import LoggerLimitiAvvisi
+        opts.update(ignore_no_formats_error=True, logger=LoggerLimitiAvvisi())
     if format_selector:
         opts["format"] = format_selector
     with crea_ydl(opts) as ydl:

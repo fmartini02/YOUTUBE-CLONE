@@ -3,6 +3,8 @@ import httpx
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import Response
 
+from auth.errors import LimiteYouTube
+from dirette.formati import campi_diretta
 from ytdlp.helpers import _estrai_video, in_executor
 
 router = APIRouter()
@@ -27,13 +29,14 @@ _LANGUAGE_NAMES = {
 async def watch(video_id: str):
     """
     Metadati del video (titolo, canale, descrizione, durata...) per la pagina
-    video. Nessun URL di stream: la riproduzione passa da /api/mux.
+    video. Nessun URL di stream: la riproduzione passa da /api/mux (le
+    dirette da /api/live, vedi dirette/).
     """
     try:
         # yt-dlp è configurato con ignoreerrors, quindi un video non
         # estraibile (rimosso, privato...) dà `None` invece di sollevare.
-        info = await in_executor(_estrai_video, video_id)
-        if not info:
+        info = await in_executor(_estrai_video, video_id, None, True)
+        if not info or not info.get("title"):
             raise HTTPException(404, "Video non trovato o non disponibile")
         return {
             "id": info.get("id"),
@@ -45,16 +48,17 @@ async def watch(video_id: str):
             "channel": info.get("uploader"),
             "channel_id": info.get("channel_id"),
             "duration": info.get("duration"),
-            "views": info.get("view_count"),
-            "likes": info.get("like_count"),
+            "views": info.get("view_count"), "likes": info.get("like_count"),
             "thumbnail": f"https://i.ytimg.com/vi/{video_id}/maxresdefault.jpg",
             "published": info.get("upload_date"),
             "tags": info.get("tags", [])[:10],
             "subscribers": info.get("channel_follower_count"),
             "chapters": _capitoli(info),
+            # live_status, concurrent_view_count, release_timestamp.
+            **campi_diretta(video_id, info),
         }
-    except HTTPException:
-        raise
+    except (HTTPException, LimiteYouTube):
+        raise   # LimiteYouTube: 429/503 spiegato, vedi core/errori_youtube.py
     except Exception as ex:
         raise HTTPException(500, str(ex))
 

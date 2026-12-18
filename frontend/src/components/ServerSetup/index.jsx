@@ -1,30 +1,16 @@
 import { useState } from "react";
-import { setServerBase, checkServerReachable, getServerBase } from "../api";
-
-function normalizeServerUrl(raw) {
-  let url = raw;
-  if (!/^https?:\/\//i.test(url)) url = "http://" + url;
-  try {
-    const u = new URL(url);
-    if (!u.port) u.port = "8090"; // porta di default se l'utente non l'ha indicata
-    return u.toString().replace(/\/$/, "");
-  } catch {
-    if (!/:\d+$/.test(url)) url += ":8090";
-    return url;
-  }
-}
+import { setServerBase, checkServerReachable, getServerBase } from "../../api";
+import { trovaServer } from "./indirizzo";
 
 async function connectToServer(address, setError, setChecking, onDone) {
   const raw = address.trim();
   if (!raw) { setError("Inserisci l'indirizzo del PC"); return; }
-  const url = normalizeServerUrl(raw);
-
   setChecking(true);
   setError("");
-  const ok = await checkServerReachable(url);
+  const url = await trovaServer(raw, checkServerReachable);
   setChecking(false);
 
-  if (!ok) {
+  if (!url) {
     setError("Impossibile raggiungere il server a questo indirizzo. Verifica che il PC sia acceso, il server avviato (scripts/start_server.sh), e che il telefono sia sulla stessa rete WiFi.");
     return;
   }
@@ -40,6 +26,7 @@ function ServerSetupIntro() {
       <p style={{ fontSize: 14, color: "var(--text2, #aaa)", maxWidth: 340, lineHeight: 1.6, margin: 0 }}>
         Questa app si collega al server YTProxy che gira sul tuo PC. Inserisci il suo indirizzo
         — lo trovi stampato quando avvii <code>scripts/start_server.sh</code>, o con <code>hostname -I</code> sul PC.
+        Scrivilo con <code>http://</code> o <code>https://</code> davanti; se lo ometti l'app li prova entrambi.
       </p>
     </>
   );
@@ -73,9 +60,11 @@ function ServerSetupForm({ address, setAddress, checking, error, onConnect }) {
         value={address}
         onChange={e => setAddress(e.target.value)}
         onKeyDown={e => e.key === "Enter" && onConnect()}
-        placeholder="es. 192.168.1.11:8090"
+        placeholder="es. http://192.168.1.11:8090"
         autoCapitalize="off"
         autoCorrect="off"
+        inputMode="url"
+        type="url"
         style={INPUT_STYLE}
       />
       {/^\s*(https?:\/\/)?(localhost|127\.)/i.test(address) && AVVISO_LOCALHOST}
@@ -94,7 +83,7 @@ function ServerSetupForm({ address, setAddress, checking, error, onConnect }) {
  * cambia da un'installazione/rete all'altra.
  */
 export default function ServerSetup({ onDone }) {
-  const [address, setAddress] = useState(() => (getServerBase() || "").replace(/^https?:\/\//, ""));
+  const [address, setAddress] = useState(() => getServerBase() || "");
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState("");
   const onConnect = () => connectToServer(address, setError, setChecking, onDone);
