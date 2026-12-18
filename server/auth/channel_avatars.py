@@ -66,7 +66,10 @@ async def get_channel_avatars(state, channel_ids: list) -> dict:
 
     token = await get_valid_token(state)
     if not token:
-        return result  # senza account collegato: solo quello che è già in cache
+        # Senza account collegato la Data API non risponde: ripiego con
+        # yt-dlp, pochi canali per volta (vedi channel_avatars_extra.py).
+        from auth.channel_avatars_extra import risolvi_senza_account
+        return await risolvi_senza_account(state, missing, result)
 
     try:
         async with httpx.AsyncClient() as client:
