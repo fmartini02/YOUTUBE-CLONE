@@ -65,14 +65,12 @@ def _mux_formats(video_id: str, quality: str, compat: bool, hq: bool = False, co
     opts = {**ydl_opts_base(), "extract_flat": False, "format": selector}
     with crea_ydl(opts) as ydl:
         info = ydl.extract_info(f"https://www.youtube.com/watch?v={video_id}", download=False)
-    # Con `ignoreerrors` un video inesistente, privato o rimosso dà `None`
-    # invece di sollevare: chi chiama risponde 404 (issue #40).
-    if not info:
-        return None
 
-    # Una diretta (solo HLS, senza fine) va su /api/live, non qui: ffmpeg
-    # resterebbe acceso a leggerla finché il client non chiude. Succede
-    # davvero: il player si monta prima che /api/watch dica che è una diretta.
+    # Con `ignoreerrors` un video inesistente, privato o rimosso dà `None`
+    # invece di sollevare: chi chiama risponde 404 (issue #40). Una diretta
+    # (solo HLS, senza fine) va su /api/live, non qui: ffmpeg resterebbe
+    # acceso a leggerla finché il client non chiude. Succede davvero: il
+    # player si monta prima che /api/watch dica che è una diretta.
     if not info or info.get("live_status") == "is_live":
         return None
     requested = info.get("requested_formats")
