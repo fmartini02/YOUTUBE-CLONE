@@ -606,6 +606,17 @@ body {
 .player-big-play:hover { background: var(--accent); }
 .player-big-play .material-symbols-outlined { font-size: 40px; }
 
+/* Flusso rifiutato dal server: il motivo al centro del video. */
+.player-errore {
+  position: absolute; top: 50%; left: 50%; z-index: 15;
+  transform: translate(-50%, -50%); max-width: 80%;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 16px 20px; border-radius: 12px;
+  background: rgba(0,0,0,0.7); color: #fff;
+  font-size: 14px; text-align: center; pointer-events: none;
+}
+.player-errore .material-symbols-outlined { font-size: 36px; }
+
 /* ── Riscontro del doppio tocco (±10 s) ────────────────────────────────── */
 .player-seek-flash {
   position: absolute; top: 50%; transform: translateY(-50%); z-index: 16;
@@ -1409,7 +1420,13 @@ html[data-pip] .player-wrap > :not(video):not(.player-spinner) { display: none !
   .related-sidebar { order: 2; width: 100%; }
   .video-comments { order: 3; }
 
-  .video-grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+  /* 240px e non 180: col telefono in orizzontale (~870px utili) le colonne
+     erano 4 e titolo e statistiche andavano a capo su 4-5 righe, schiacciati
+     dall'avatar (issue #36). Canale e statistiche su una riga con ellissi. */
+  .video-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px 12px; }
+  .video-info .avatar { width: 32px; height: 32px; }
+  .video-channel, .video-stats { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .video-title { font-size: 14px; }
 }
 
 @media (max-width: 600px) {
@@ -1424,10 +1441,14 @@ html[data-pip] .player-wrap > :not(video):not(.player-spinner) { display: none !
   .search-description { display: none; }
   /* Una sola colonna, come l'app YouTube sul telefono: a 390px due miniature
      affiancate sono più piccole del testo che le accompagna. */
-  .video-grid { grid-template-columns: 1fr; gap: 16px; }
+  /* minmax(0, 1fr) e non 1fr: una colonna `1fr` si allarga fino al testo
+     più lungo che non può andare a capo, e la pagina sbordava a destra. */
+  .video-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   /* Canale e statistiche sulla stessa riga, separati da un "•", invece di due
      righe distinte: una colonna sola lascia larghezza in abbondanza. */
-  .video-channel, .video-stats { display: inline; font-size: 12px; }
+  /* `white-space: normal`: qui sono in linea, e il `nowrap` della soglia dei
+     900px (pensato per due righe separate) impediva di andare a capo. */
+  .video-channel, .video-stats { display: inline; font-size: 12px; white-space: normal; }
   .video-channel::after { content: " • "; }
   .video-title { font-size: 15px; margin-bottom: 2px; }
   .header-right .icon-btn:not(:last-child) { display: none; }
@@ -1581,6 +1602,35 @@ html[data-pip] .player-wrap > :not(video):not(.player-spinner) { display: none !
    una riga intera sopra di loro. */
 .video-page-layout.theater .related-sidebar > .playlist-panel { grid-column: 1 / -1; }
 .playlist-panel-index .material-symbols-outlined { font-size: 18px; vertical-align: middle; }
+
+/* ── Home: fonte del feed e invito ai cookie al primo avvio (#31) ───────── */
+.home-fonte {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 12px; color: var(--text3); margin: 8px 0 12px;
+}
+.home-fonte .material-symbols-outlined { font-size: 16px; }
+.home-invito-cookie {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  margin: 8px 0 16px; padding: 12px 16px; border-radius: 12px;
+  background: var(--bg2); color: var(--text2); font-size: 13px; line-height: 1.4;
+}
+.home-invito-cookie > span:nth-child(2) { flex: 1; min-width: 200px; }
+.home-invito-cookie strong { color: var(--text); }
+
+/* Icona grande degli stati vuoti (home, playlist, iscrizioni...): Material
+   Symbols al posto delle emoji, che cambiano aspetto da un telefono all'altro. */
+.stato-vuoto-icona { display: block; font-size: 48px; margin: 0 auto 12px; color: var(--text3); }
+
+/* ── Impostazioni: gruppo «Avanzate» chiuso e cookie nell'APK (#38) ─────── */
+.impostazioni-avanzate { margin-top: 8px; }
+.impostazioni-avanzate > summary {
+  cursor: pointer; padding: 12px 4px; margin-bottom: 8px;
+  font-size: 15px; font-weight: 600; color: var(--text2);
+}
+.cookie-apk {
+  border: 2px dashed var(--border); border-radius: 12px;
+  padding: 20px; text-align: center; cursor: pointer;
+}
 
 /* ── DIRETTE ─────────────────────────────────────────────────────────────
    Badge LIVE sulle miniature (components/LiveBadge.jsx), player delle

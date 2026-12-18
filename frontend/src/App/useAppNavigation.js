@@ -70,7 +70,7 @@ export function useAppNavigation(mobileLayout, setSidebarOpen, castRef) {
     // setNav — altrimenti ci sarebbe un render in più con lo stato sbagliato.
     if (op === "back") { window.history.back(); return; }
     if (op === "push") depthRef.current += 1;
-    const voce = { page: to, params, depth: depthRef.current, sotto: sottoPer(corrente, to) };
+    const voce = { page: to, params, depth: depthRef.current, sotto: sottoPer(corrente, op) };
     if (op === "push") window.history.pushState(voce, "", pageToUrl(to, params));
     else window.history.replaceState(voce, "", pageToUrl(to, params));
     setNav(n => prossimoStato(n, to, params, castRef.current?.castingVideoId));

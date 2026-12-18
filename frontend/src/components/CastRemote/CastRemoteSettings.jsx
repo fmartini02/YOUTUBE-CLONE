@@ -27,7 +27,7 @@ export default function CastRemoteSettings({ cast, player }) {
   const pickSize = (s) => { setSubtitleSize(s); reload(quality, subtitleLang, s); };
 
   if (!open) {
-    return <button style={GEAR} onClick={() => setOpen(true)} aria-label="Impostazioni">⚙</button>;
+    return <button style={GEAR} onClick={() => setOpen(true)} aria-label="Impostazioni"><span className="material-symbols-outlined" aria-hidden="true">settings</span></button>;
   }
   return (
     <PlayerSettingsMenu

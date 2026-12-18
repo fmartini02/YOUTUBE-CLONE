@@ -17,7 +17,7 @@ function PlaylistEmpty({ reason }) {
   const [titolo, testo] = EMPTY_MESSAGES[reason] || EMPTY_MESSAGES["playlist-vuota"];
   return (
     <div style={{ textAlign: "center", padding: 60, color: "var(--text2)" }}>
-      <div style={{ fontSize: 40, marginBottom: 12 }}>📭</div>
+      <span className="material-symbols-outlined stato-vuoto-icona" aria-hidden="true">{reason === "errore" ? "error" : "playlist_remove"}</span>
       <div style={{ fontWeight: 600, color: "var(--text)", marginBottom: 8 }}>{titolo}</div>
       <div style={{ maxWidth: 460, margin: "0 auto", lineHeight: 1.5 }}>{testo}</div>
     </div>
@@ -39,7 +39,7 @@ export default function PlaylistPage({ listId, navigate }) {
   if (data.loading) return <div style={{ color: "var(--text2)" }}>Caricamento playlist...</div>;
   return (
     <div className="playlist-page">
-      {data.playlist && <PlaylistHeader playlist={data.playlist} caricati={data.videos.length} primo={data.videos[0]} navigate={navigate} />}
+      {data.playlist && <PlaylistHeader playlist={data.playlist} caricati={data.videos.length} primo={data.videos[0]} navigate={navigate} vuota={data.videos.length === 0} />}
       {data.videos.length === 0 ? <PlaylistEmpty reason={data.emptyReason} /> : (
         <div className="history-list">
           {data.videos.map((v, i) => (

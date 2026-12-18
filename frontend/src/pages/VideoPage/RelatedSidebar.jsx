@@ -1,5 +1,5 @@
-import { formatViews, proxyImg } from "../../api";
-import { DurataOLive } from "../../components/LiveBadge";
+import { proxyImg } from "../../api";
+import { DurataOLive, rigaStatistiche } from "../../components/LiveBadge";
 import ChannelLink, { daLinkCanale } from "../../components/ChannelLink";
 import WatchProgressBar from "../../components/WatchProgressBar";
 import { queuePayloadFor } from "../../components/CastRemote/castRemoteHelpers";
@@ -31,7 +31,11 @@ function RelatedItem({ v, navigate, onQueue }) {
         <div className="related-channel">
           <ChannelLink channelId={v.channel_id} name={v.channel} navigate={navigate} />
         </div>
-        <div className="related-views">{formatViews(v.views)}</div>
+        {/* Le voci del Mix di YouTube non hanno né visualizzazioni né data
+            (yt-dlp non le dà): la riga c'è solo per quelle che le hanno. */}
+        <div className="related-views">
+          {rigaStatistiche(v)}
+        </div>
       </div>
       <RelatedQueueBtn onQueue={onQueue} v={v} />
     </div>
@@ -47,7 +51,7 @@ export default function RelatedSidebar({ related, navigate, sentinelRef, loading
   const onQueue = canQueue ? async (v) => {
     try {
       await cast.remote.queueAdd(queuePayloadFor(v));
-      addToast?.("➕ In coda sul Chromecast");
+      addToast?.("In coda sul Chromecast");
     } catch {
       addToast?.("Non sono riuscito ad accodare il video");
     }

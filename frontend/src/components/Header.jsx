@@ -6,6 +6,9 @@ function doSearch(q, input, setInput, setShowSuggestions, navigate) {
   if (!query.trim()) return;
   setInput(query);
   setShowSuggestions(false);
+  // Il campo perde il focus: sul telefono la tastiera si chiude e lascia
+  // vedere i risultati, invece di coprirli col cursore ancora attivo (#31).
+  document.activeElement?.blur?.();
   navigate("search", { query });
 }
 

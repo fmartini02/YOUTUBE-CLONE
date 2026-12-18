@@ -8,6 +8,8 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
 
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -46,13 +48,18 @@ import com.getcapacitor.BridgeWebChromeClient;
 public class FullscreenWebChromeClient extends BridgeWebChromeClient {
 
     private final Activity activity;
+    private final Bridge ponte;
 
     private View customView;
     private CustomViewCallback customViewCallback;
+    // Modalità del ritaglio com'era prima dello schermo intero: si rimette
+    // quella, non DEFAULT, che può non essere quella dell'app (issue #36).
+    private int cutoutModeOriginale = -1;
 
     public FullscreenWebChromeClient(Bridge bridge) {
         super(bridge);
         this.activity = bridge.getActivity();
+        this.ponte = bridge;
     }
 
     @Override
@@ -90,6 +97,7 @@ public class FullscreenWebChromeClient extends BridgeWebChromeClient {
         customView = null;
 
         setSystemBarsHidden(false);
+        azzeraInsetWebView();
 
         if (customViewCallback != null) {
             customViewCallback.onCustomViewHidden();
@@ -125,7 +133,11 @@ public class FullscreenWebChromeClient extends BridgeWebChromeClient {
         // anche questo, sono due meccanismi separati (finestra vs contenuto).
         // Si rimette a `true` uscendo dal fullscreen: la navigazione normale
         // dell'app non ha questo problema e non deve cambiare comportamento.
-        WindowCompat.setDecorFitsSystemWindows(window, !hidden);
+        //
+        // Da Android 15 (targetSdk 35+) l'app è sempre edge-to-edge e gli inset
+        // li gestisce SystemBars di Capacitor: rimettere `true` all'uscita la
+        // farebbe rientrare dalle barre una seconda volta. Lì si resta a false.
+        WindowCompat.setDecorFitsSystemWindows(window, !hidden && !edgeToEdgeImposto());
 
         WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(window, window.getDecorView());
         controller.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
@@ -137,10 +149,43 @@ public class FullscreenWebChromeClient extends BridgeWebChromeClient {
         // nera su un lato. SHORT_EDGES lascia disegnare anche lì.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             WindowManager.LayoutParams attrs = window.getAttributes();
+            if (hidden && cutoutModeOriginale < 0) cutoutModeOriginale = attrs.layoutInDisplayCutoutMode;
             attrs.layoutInDisplayCutoutMode = hidden
                 ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
-                : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT;
+                : Math.max(cutoutModeOriginale, WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT);
             window.setAttributes(attrs);
         }
+    }
+
+    private static boolean edgeToEdgeImposto() {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM;
+    }
+
+    /**
+     * Interfaccia spostata a destra dopo lo schermo intero (issue #36).
+     *
+     * A schermo intero la finestra è edge-to-edge e la WebView riceve gli inset
+     * del ritaglio della fotocamera: `env(safe-area-inset-left)` nel CSS prende
+     * la sua larghezza. All'uscita la decor view torna a consumare gli inset
+     * da sé (e sposta la finestra lontano dal ritaglio), quindi alla WebView non
+     * arriva più nessun aggiornamento e Chromium tiene il valore vecchio: il
+     * margine veniva applicato due volte, su tutte le pagine, fino al riavvio.
+     * È lo stesso difetto per cui SystemBars di Capacitor manda inset a zero
+     * invece di CONSUMED (https://issues.chromium.org/issues/461332423): qui si
+     * fa lo stesso, a layout rifatto. Non da Android 15, dove gli inset alla
+     * WebView restano quelli veri e li aggiorna SystemBars.
+     */
+    private void azzeraInsetWebView() {
+        if (edgeToEdgeImposto()) return;
+        View webView = getWebView();
+        if (webView == null) return;
+        WindowInsetsCompat zero = new WindowInsetsCompat.Builder()
+            .setInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout(), Insets.NONE)
+            .build();
+        webView.post(() -> ViewCompat.dispatchApplyWindowInsets(webView, zero));
+    }
+
+    private View getWebView() {
+        return ponte != null ? ponte.getWebView() : null;
     }
 }

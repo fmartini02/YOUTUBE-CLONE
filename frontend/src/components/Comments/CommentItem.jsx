@@ -22,7 +22,7 @@ function CommentHeader({ c, navigate }) {
 function CommentActions({ c, supportsReplies, canComment, onReplyClick }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 6 }}>
-      {c.likes > 0 && <span style={{ fontSize: 12, color: "var(--text3)" }}>👍 {c.likes}</span>}
+      {c.likes > 0 && <span style={{ fontSize: 12, color: "var(--text3)" }}><span className="material-symbols-outlined" style={{ fontSize: 14, verticalAlign: "middle" }} aria-hidden="true">thumb_up</span> {c.likes}</span>}
       {supportsReplies && canComment && (
         <button
           onClick={onReplyClick}

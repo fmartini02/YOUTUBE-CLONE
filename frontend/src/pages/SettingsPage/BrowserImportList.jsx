@@ -9,7 +9,7 @@ function ImportButtons({ detectedBrowsers, importingBrowser, cookiePresent, onIm
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         {detectedBrowsers.map(b => (
           <button key={b} className="action-btn primary" disabled={importingBrowser === b} onClick={() => onImport(b)}>
-            {importingBrowser === b ? "⏳ Importazione..." : `🔗 ${cookiePresent ? "Aggiorna" : "Importa"} da ${BROWSER_LABELS[b] || b}`}
+            {importingBrowser === b ? "Importazione..." : `${cookiePresent ? "Aggiorna" : "Importa"} da ${BROWSER_LABELS[b] || b}`}
           </button>
         ))}
       </div>
@@ -20,7 +20,7 @@ function ImportButtons({ detectedBrowsers, importingBrowser, cookiePresent, onIm
 /** Import automatico dal browser installato SULLA MACCHINA DEL SERVER, senza estensioni. */
 export default function BrowserImportList({ detectedBrowsers, importingBrowser, cookiePresent, onImport }) {
   if (detectedBrowsers === null) {
-    return <p style={{ fontSize: 13, color: "var(--text3)", marginBottom: 14 }}>🔍 Rilevamento browser sul server...</p>;
+    return <p style={{ fontSize: 13, color: "var(--text3)", marginBottom: 14 }}>Rilevamento browser sul server...</p>;
   }
   if (detectedBrowsers.length === 0) {
     return (

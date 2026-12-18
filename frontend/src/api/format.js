@@ -24,10 +24,14 @@ export function formatViews(n) {
   return `${formatCompact(n)} visualizzazioni`;
 }
 
-export function formatDate(s) {
+// `approssimata`: la data delle liste di yt-dlp è ricavata da «2 anni fa» e
+// cade sul giorno di oggi di due anni fa (vedi map_video_entry nel server):
+// mostrarla come «17 dic 2024» sarebbe falso, quindi torna in forma relativa.
+export function formatDate(s, approssimata = false) {
   if (!s) return "";
-  return new Date(`${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}`)
-    .toLocaleDateString("it-IT", { year: "numeric", month: "short", day: "numeric" });
+  const data = new Date(`${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}T00:00:00`);
+  if (approssimata) return timeAgo(data.getTime() / 1000, 0.05);
+  return data.toLocaleDateString("it-IT", { year: "numeric", month: "short", day: "numeric" });
 }
 
 // Unità in ordine dalla più lunga: la prima che ci sta dentro almeno una volta
@@ -42,12 +46,15 @@ const ETA_UNITA = [
   [60, "minuto", "minuti"],
 ];
 
-export function timeAgo(ts) {
+// `tolleranza` (frazione di unità): una data approssimata «2 anni fa» dista
+// 730 giorni, appena meno dei 2 × 365,25 della tabella, e senza margine
+// diventerebbe «1 anno fa».
+export function timeAgo(ts, tolleranza = 0) {
   if (!ts) return "";
   const diff = (Date.now() / 1000) - ts;
   if (diff < 60) return "adesso";
   for (const [secondi, singolare, plurale] of ETA_UNITA) {
-    const n = Math.floor(diff / secondi);
+    const n = Math.floor(diff / secondi + tolleranza);
     if (n >= 1) return `${n} ${n === 1 ? singolare : plurale} fa`;
   }
   return "adesso";

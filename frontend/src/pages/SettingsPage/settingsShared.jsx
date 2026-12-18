@@ -7,17 +7,19 @@ export function Section({ title, icon, children, id }) {
   return (
     <div id={id} style={{ background: "var(--bg2)", borderRadius: 12, padding: 20, marginBottom: 16, scrollMarginTop: margine }}>
       <h2 style={{ fontSize: 16, fontWeight: 600, marginBottom: 16, display: "flex", alignItems: "center", gap: 8 }}>
-        <span>{icon}</span> {title}
+        <span className="material-symbols-outlined" aria-hidden="true" style={{ fontSize: 20 }}>{icon}</span> {title}
       </h2>
       {children}
     </div>
   );
 }
 
+// `icon`: nome di un Material Symbol ("check_circle", "cancel", "warning"),
+// non un'emoji: le emoji cambiano aspetto da un dispositivo all'altro.
 export function StatusRow({ icon, label, sublabel, color }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-      <span style={{ fontSize: 20 }}>{icon}</span>
+      <span className="material-symbols-outlined" aria-hidden="true" style={{ fontSize: 22, color: color || "var(--text2)" }}>{icon}</span>
       <div>
         <div style={{ fontSize: 14, fontWeight: 500, color: color || "var(--text)" }}>{label}</div>
         {sublabel && <div style={{ fontSize: 12, color: "var(--text3)" }}>{sublabel}</div>}

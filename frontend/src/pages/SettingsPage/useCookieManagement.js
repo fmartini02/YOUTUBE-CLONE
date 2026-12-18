@@ -10,10 +10,10 @@ async function importCookiesImpl(browser, setters, addToast) {
   setters.setImportingBrowser(browser);
   try {
     const res = await api.importCookies(browser);
-    addToast(`✅ ${res.message}`);
+    addToast(res.message);
     await setters.loadStatus();
   } catch (e) {
-    addToast("❌ " + e.message);
+    addToast(e.message);
   } finally {
     setters.setImportingBrowser(null);
   }
@@ -23,10 +23,10 @@ async function uploadCookieFileImpl(file, loadStatus, addToast) {
   if (!file) return;
   try {
     const res = await api.uploadCookies(file);
-    addToast(`✅ ${res.message}`);
+    addToast(res.message);
     await loadStatus();
   } catch (e) {
-    addToast("❌ " + e.message);
+    addToast(e.message);
   }
 }
 

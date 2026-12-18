@@ -56,7 +56,7 @@ function HistoryGroup({ gruppo, navigate, onRemove }) {
 function EmptyHistory() {
   return (
     <div style={{ textAlign: "center", padding: 60, color: "var(--text2)" }}>
-      <div style={{ fontSize: 48, marginBottom: 16 }}>🕐</div>
+      <span className="material-symbols-outlined stato-vuoto-icona" aria-hidden="true">history</span>
       <div style={{ fontSize: 18, fontWeight: 600, marginBottom: 8 }}>Nessun video nella cronologia</div>
       <div style={{ fontSize: 14 }}>I video che guardi finiscono qui.</div>
     </div>
@@ -67,7 +67,7 @@ function HistoryPageHeader({ onClear }) {
   return (
     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20, gap: 12, flexWrap: "wrap" }}>
       <h1 style={{ fontSize: 20, fontWeight: 700 }}>Cronologia</h1>
-      <button className="action-btn" onClick={onClear}>🗑️ Cancella tutto</button>
+      <button className="action-btn" onClick={onClear}><span className="material-symbols-outlined" aria-hidden="true">delete</span> Cancella tutto</button>
     </div>
   );
 }

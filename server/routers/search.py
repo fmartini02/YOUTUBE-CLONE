@@ -6,7 +6,9 @@ import httpx
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from auth.cookie_session import crea_ydl
+from auth.channel_avatars_extra import ricorda_avatar
 from auth.mapping_search import map_search_entry
+from auth.state import state
 from ytdlp.helpers import in_executor, ydl_opts_base
 from ytdlp.search_filters import FiltriRicerca, normalizza_filtri, url_ricerca
 
@@ -37,6 +39,7 @@ async def search(q: str = Query(...), page: int = 1, filtri: FiltriRicerca = Dep
         info = await in_executor(_estrai)
         entries = [e for e in (info or {}).get("entries") or [] if e]
         results = [r for r in map(map_search_entry, entries) if r]
+        ricorda_avatar(state, results)
         # has_more sulle voci grezze: un Mix scartato non vuol dire "finito".
         return {"results": results, "query": q, "filtri": attivi, "has_more": len(entries) >= per_page}
     except Exception as ex:

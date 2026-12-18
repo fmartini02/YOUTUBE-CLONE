@@ -123,6 +123,14 @@ async function avviaMse(video, risposta, { mime, rawStart, origine, sorgente, du
 export async function creaFlussoMse(video, url, { rawStart = 0, durata, onBuffer, onEnd, onError, ancoraValido } = {}) {
   if (typeof MediaSource === "undefined") return null;
   const risposta = await fetch(url).catch(() => null);
+  // Il server ha risposto con un errore (video inesistente, privato, limite
+  // di YouTube): il ripiego <video src> sullo stesso URL fallirebbe uguale e
+  // lascerebbe il player fermo in silenzio. `{ errore }` porta a chi chiama
+  // la frase del `detail`, da mostrare all'utente (issue #40).
+  if (risposta && !risposta.ok) {
+    const { detail } = await risposta.json().catch(() => ({}));
+    return { errore: typeof detail === "string" ? detail : "Video non disponibile" };
+  }
   if (!risposta?.ok || !risposta.body) return null;
   const codecs = risposta.headers.get("X-Mux-Codecs");
   // Timeline "sorgente": il server ha onorato `tempi=sorgente` (vedi

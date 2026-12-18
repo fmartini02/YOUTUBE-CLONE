@@ -28,7 +28,7 @@ function StopCastPill({ cast }) {
       onClick={() => cast.stopCast()}
       title={`Interrompi la trasmissione su ${cast.deviceName || "TV"}`}
     >
-      ⏹ Interrompi
+      <span className="material-symbols-outlined" aria-hidden="true">stop</span> Interrompi
     </button>
   );
 }

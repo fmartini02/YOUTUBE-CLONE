@@ -22,7 +22,7 @@ const THEME_OPTIONS = [
  */
 export default function PreferencesSection({ prefs, salvaPrefs }) {
   return (
-    <Section title="Preferenze" icon="🎛️">
+    <Section title="Preferenze" icon="tune">
       <PrefRow label="Qualità video predefinita" value={prefs.quality || "best"} options={QUALITY_OPTIONS} onChange={v => salvaPrefs({ quality: v })} />
       <PrefToggle
         label="Adatta la qualità allo schermo"

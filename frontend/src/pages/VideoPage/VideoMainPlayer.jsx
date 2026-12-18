@@ -11,7 +11,7 @@ function PlayerControlsBar({ isCasting, cast }) {
   return (
     <div className="player-controls">
       <span style={{ fontSize: 12, color: "var(--text3)", marginLeft: "auto" }}>
-        📺 {cast.deviceName}
+        <span className="material-symbols-outlined" aria-hidden="true">cast</span> {cast.deviceName}
       </span>
     </div>
   );

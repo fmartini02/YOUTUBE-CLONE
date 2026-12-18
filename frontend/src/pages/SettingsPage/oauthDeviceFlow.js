@@ -11,13 +11,13 @@ async function pollDeviceOnce(deviceCode, pollRef, setters, addToast) {
       clearInterval(pollRef.current);
       setters.setDevice(null);
       setters.setOauthStep("done");
-      addToast("✅ Account collegato!");
+      addToast("Account collegato");
       await setters.loadStatus();
     } else if (res.status === "error") {
       clearInterval(pollRef.current);
       setters.setDevice(null);
       setters.setOauthStep("idle");
-      addToast("❌ " + res.message);
+      addToast(res.message);
     }
     // authorization_pending / slow_down: l'utente non ha ancora finito.
   } catch { /* riprova al giro successivo */ }
@@ -30,7 +30,7 @@ function startPolling(deviceCode, interval, pollRef, setters, addToast) {
 
 export async function startOAuthImpl(clientId, clientSecret, pollRef, setters, addToast) {
   if (!clientId || !clientSecret) {
-    addToast("⚠️ Inserisci Client ID e Client Secret");
+    addToast("Inserisci Client ID e Client Secret");
     return;
   }
   try {
@@ -41,7 +41,7 @@ export async function startOAuthImpl(clientId, clientSecret, pollRef, setters, a
     window.open(d.verification_url, "_blank");
     startPolling(d.device_code, (d.interval || 5) * 1000, pollRef, setters, addToast);
   } catch (e) {
-    addToast("❌ Errore: " + e.message);
+    addToast("Errore: " + e.message);
   }
 }
 

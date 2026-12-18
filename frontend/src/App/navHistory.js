@@ -1,4 +1,5 @@
 import { pageToUrl } from "./routing";
+import { WATCH_LATER_ID } from "../api";
 
 /**
  * Regole della cronologia con il mini-player (widget).
@@ -23,7 +24,25 @@ import { pageToUrl } from "./routing";
  * Indietro dalla home ricaricherebbe la home stessa. Confronto sugli URL e non
  * sui parametri: quelli del canale contengono `channelName`, che nell'URL non
  * c'è, quindi la stessa pagina risulterebbe diversa.
+ *
+ * Voci principali del menu laterale (issue #31): passare dall'una all'altra
+ * non deve accumulare voci, altrimenti Indietro ripercorre tutto il giro del
+ * menu (Home → Guarda più tardi → Cronologia...) invece di chiudere l'app.
+ * Come per il video: da una voce principale diversa dalla home verso un'altra
+ * voce principale si sostituisce, e verso quella che sta sotto (di solito la
+ * home) si torna indietro. La cronologia resta [home, voce]: Indietro porta
+ * alla home, e dalla home (profondità 0) l'app si chiude.
+ *
+ * `sotto` vale per tutte le voci: una voce aggiunta ha sotto quella da cui si
+ * è partiti, una sostituita eredita il `sotto` della voce che rimpiazza.
  */
+
+const PRINCIPALI = new Set(["/", "/subscriptions", "/history", "/settings", pageToUrl("playlist", { listId: WATCH_LATER_ID })]);
+
+/** Vero se l'URL è una voce principale del menu diversa dalla home. */
+function principaleNonHome(url) {
+  return url !== "/" && PRINCIPALI.has(url);
+}
 
 /** Parametri della pagina video: `listId` solo se c'è, così l'URL resta /watch?v=… fuori da una playlist. */
 export function paramsVideo(videoId, listId) {
@@ -32,15 +51,17 @@ export function paramsVideo(videoId, listId) {
 
 /** "push" | "replace" | "back": cosa fare della cronologia andando da `corrente` (history.state) a `to`. */
 export function operazioneCronologia(corrente, to, params) {
-  if (corrente?.page !== "video") return "push";
-  if (to !== "video" && corrente.sotto && corrente.sotto === pageToUrl(to, params)) return "back";
+  const url = pageToUrl(to, params);
+  const daVideo = corrente?.page === "video";
+  const traPrincipali = !!corrente?.page && PRINCIPALI.has(url) && principaleNonHome(pageToUrl(corrente.page, corrente.params));
+  if (!daVideo && !traPrincipali) return "push";
+  if (to !== "video" && corrente.sotto && corrente.sotto === url) return "back";
   return "replace";
 }
 
-/** La schermata sotto la nuova voce: solo le voci video ne hanno una. */
-export function sottoPer(corrente, to) {
-  if (to !== "video") return undefined;
-  if (corrente?.page === "video") return corrente.sotto;
+/** La schermata sotto la nuova voce: quella lasciata se si aggiunge, la stessa di prima se si sostituisce. */
+export function sottoPer(corrente, op) {
+  if (op !== "push") return corrente?.sotto;
   return corrente?.page ? pageToUrl(corrente.page, corrente.params) : undefined;
 }
 

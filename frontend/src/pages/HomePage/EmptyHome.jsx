@@ -14,8 +14,21 @@ function EmptyHomeReason({ emptyReason, navigate }) {
 export default function EmptyHome({ emptyReason, navigate }) {
   return (
     <div style={{ textAlign: "center", padding: 60, color: "var(--text2)" }}>
-      <div style={{ fontSize: 40, marginBottom: 12 }}>{emptyReason ? "🔒" : "😶"}</div>
+      <span className="material-symbols-outlined stato-vuoto-icona" aria-hidden="true">{emptyReason ? "lock" : "search_off"}</span>
       {emptyReason ? <EmptyHomeReason emptyReason={emptyReason} navigate={navigate} /> : <div>Nessun video trovato.</div>}
+    </div>
+  );
+}
+
+// Primo avvio senza cookie: la griglia mostra le tendenze (vedi
+// ripiegoSenzaCookie in useHomeFeed.js) e l'invito resta qui sopra.
+export function InvitoCookie({ navigate }) {
+  const msg = EMPTY_MESSAGES["no-cookies"];
+  return (
+    <div className="home-invito-cookie">
+      <span className="material-symbols-outlined" aria-hidden="true">cookie</span>
+      <span><strong>Stai vedendo le tendenze.</strong> {msg.body}</span>
+      <button className="chip" onClick={() => navigate("settings")}>Impostazioni</button>
     </div>
   );
 }

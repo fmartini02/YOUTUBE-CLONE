@@ -156,9 +156,12 @@ async function apriStream(handleRef, retryRef, genRef, video, opt) {
     // riprende da solo invece di restare fermo in attesa di un tocco.
     onError: () => riapriOrinuncia(() => genRef.current === mia, retryRef, () => onAutoplayFailed?.(), { t: () => (handleRef.current?.offset ?? start) + video.currentTime, onFineAnticipata, backoff: true }),
   });
-  if (genRef.current !== mia) { mse?.chiudi(); return; }   // superato mentre aspettavo il fetch
+  if (genRef.current !== mia) { mse?.chiudi?.(); return; }   // superato mentre aspettavo il fetch
 
-  handleRef.current = mse || { offset: start, chiudi: () => {} };
+  handleRef.current = mse?.chiudi ? mse : { offset: start, chiudi: () => {} };
+  // Il server ha rifiutato il flusso (vedi creaFlussoMse): niente ripiego,
+  // che fallirebbe uguale, ma il motivo a chi lo mostra all'utente.
+  if (mse?.errore) { opt.onErroreFlusso?.(mse.errore); return; }
   if (!mse) { video.src = url; video.load(); }
 
   video.defaultPlaybackRate = rate; video.playbackRate = rate;

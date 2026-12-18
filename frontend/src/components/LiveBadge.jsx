@@ -18,10 +18,11 @@ export function DurataOLive({ video, className = "duration" }) {
  * altrimenti visualizzazioni • data. Il separatore solo se c'è davvero
  * qualcosa da separare: YouTube non dà le visualizzazioni per i video
  * appena usciti, e senza questo la riga cominciava con un "• " orfano.
+ * `data_approssimata` (liste di yt-dlp): la data torna in forma relativa.
  */
 export function rigaStatistiche(video) {
   if (video.live_status === "is_live") {
     return video.concurrent_view_count ? `${formatCompact(video.concurrent_view_count)} spettatori` : "In diretta";
   }
-  return [formatViews(video.views), video.published ? formatDate(video.published) : ""].filter(Boolean).join(" • ");
+  return [formatViews(video.views), formatDate(video.published, video.data_approssimata)].filter(Boolean).join(" • ");
 }

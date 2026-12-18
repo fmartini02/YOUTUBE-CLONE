@@ -21,7 +21,7 @@ export default function SponsorBlockSection({ prefs, salvaPrefs }) {
   const attivo = prefs.sponsorBlock !== false;
   const azioni = azioniSponsor({ ...prefs, sponsorBlock: true });
   return (
-    <Section title="SponsorBlock" icon="⏭️">
+    <Section title="SponsorBlock" icon="skip_next">
       <PrefToggle
         label="Salta le sponsorizzazioni"
         sublabel="Segmenti segnalati dalla comunità di SponsorBlock (sponsor.ajay.app), chiesti dal server senza rivelare quale video guardi"
